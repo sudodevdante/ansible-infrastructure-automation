@@ -1,0 +1,14 @@
+- name: Install Mollie module
+  git:
+    repo: https://github.com/mollie/whmcs.git
+    dest: /var/www/{{ whmcs_domain }}/modules/gateways/mollie
+
+- name: Install OpenProvider module
+  git:
+    repo: https://github.com/openprovider/OP-WHMCS7.git
+    dest: /var/www/{{ whmcs_domain }}/modules/registrars/openprovider
+
+- name: Install HestiaCP WHMCS module
+  git:
+    repo: https://github.com/Tsigel/whmcs-hestiacp.git
+    dest: /var/www/{{ whmcs_domain }}/modules/servers/hestiacp

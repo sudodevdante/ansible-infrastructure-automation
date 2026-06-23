@@ -1,0 +1,12 @@
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install basic tools
+  apt:
+    name:
+      - unzip
+      - curl
+      - wget
+      - git
+    state: present

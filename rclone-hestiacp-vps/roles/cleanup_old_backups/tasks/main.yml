@@ -1,0 +1,23 @@
+- name: Deploy cleanup script for each site
+  template:
+    src: cleanup_backups.sh.j2
+    dest: "/home/{{ item.user | default(default_user | default('deploy')) }}/cleanup_backups_{{ item.sitename }}.sh"
+    mode: '0755'
+    owner: "{{ item.user | default(default_user | default('deploy')) }}"
+    group: "{{ item.user | default(default_user | default('deploy')) }}"
+  loop: "{{ sites }}"
+
+- name: Add cron job to cleanup old backups
+  cron:
+    name: "Cleanup old backups for {{ item.sitename }}"
+    user: "{{ item.user | default(default_user | default('deploy')) }}"
+    minute: "45"
+    hour: "3"
+    job: "/home/{{ item.user | default(default_user | default('deploy')) }}/cleanup_backups_{{ item.sitename }}.sh"
+  loop: "{{ sites }}"
+
+- name: Run cleanup script immediately for each site
+  become: true
+  become_user: "{{ item.user | default(default_user | default('deploy')) }}"
+  shell: "/home/{{ item.user | default(default_user | default('deploy')) }}/cleanup_backups_{{ item.sitename }}.sh"
+  loop: "{{ sites }}"

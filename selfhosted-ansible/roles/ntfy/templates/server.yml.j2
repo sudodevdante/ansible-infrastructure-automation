@@ -1,0 +1,40 @@
+# ntfy server configuration
+# See https://ntfy.sh/docs/config/ for documentation
+
+# Base URL for the ntfy server
+{% if ntfy_base_url != "" %}
+base-url: "{{ ntfy_base_url }}"
+{% endif %}
+
+# Listen address
+listen-http: "{{ ntfy_listen_http }}"
+
+# Behind proxy setting
+behind-proxy: {{ ntfy_behind_proxy | lower }}
+
+# Cache settings
+cache-file: "{{ ntfy_cache_file }}"
+cache-duration: "{{ ntfy_cache_duration }}"
+keepalive-interval: "{{ ntfy_keepalive_interval }}"
+
+# Authentication and signup
+enable-signup: {{ ntfy_enable_signup | lower }}
+enable-login: {{ ntfy_enable_login | lower }}
+enable-reservations: {{ ntfy_enable_reservations | lower }}
+
+# Rate limiting
+visitor-request-limit-burst: {{ ntfy_visitor_request_limit_burst }}
+visitor-request-limit-replenish: "{{ ntfy_visitor_request_limit_replenish }}"
+visitor-email-limit-burst: {{ ntfy_visitor_email_limit_burst }}
+visitor-email-limit-replenish: "{{ ntfy_visitor_email_limit_replenish }}"
+
+{% if ntfy_smtp_sender_addr != "" %}
+# SMTP configuration for email notifications
+smtp-sender-addr: "{{ ntfy_smtp_sender_addr }}"
+smtp-sender-user: "{{ ntfy_smtp_sender_user }}"
+smtp-sender-pass: "{{ ntfy_smtp_sender_pass }}"
+smtp-sender-from: "{{ ntfy_smtp_sender_from }}"
+{% endif %}
+
+# Log level
+log-level: info 

@@ -1,0 +1,8 @@
+---
+- name: Install useful extras
+  apt:
+    name:
+      - ntp
+      - lsb-release
+    state: present
+

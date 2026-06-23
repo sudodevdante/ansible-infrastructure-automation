@@ -1,0 +1,31 @@
+services:
+  db:
+    image: "{{ wordpress_db_image }}"
+    container_name: "{{ wordpress_db_container_name }}"
+    environment:
+      MYSQL_ROOT_PASSWORD: "{{ wordpress_db_root_password }}"
+      MYSQL_DATABASE: "{{ wordpress_db_name }}"
+      MYSQL_USER: "{{ wordpress_db_user }}"
+      MYSQL_PASSWORD: "{{ wordpress_db_password }}"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+  wordpress:
+    image: "{{ wordpress_image }}"
+    container_name: "{{ wordpress_container_name }}"
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: "{{ wordpress_db_container_name }}:3306"
+      WORDPRESS_DB_USER: "{{ wordpress_db_user }}"
+      WORDPRESS_DB_PASSWORD: "{{ wordpress_db_password }}"
+      WORDPRESS_DB_NAME: "{{ wordpress_db_name }}"
+    ports:
+      - "{{ wordpress_http_port }}:80"
+    volumes:
+      - wordpress_data:/var/www/html
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  wordpress_data:

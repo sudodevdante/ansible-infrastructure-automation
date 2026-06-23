@@ -1,0 +1,11 @@
+---
+- name: Install Glances
+  apt:
+    name: glances
+    state: present
+
+- name: Install Logwatch
+  apt:
+    name: logwatch
+    state: present
+

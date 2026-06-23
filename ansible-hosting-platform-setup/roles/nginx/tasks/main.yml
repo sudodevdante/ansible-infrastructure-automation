@@ -1,0 +1,25 @@
+- name: Install NGINX
+  apt:
+    name: nginx
+    state: present
+
+- name: Create NGINX site for WHMCS
+  template:
+    src: whmcs-site.conf.j2
+    dest: /etc/nginx/sites-available/whmcs
+
+- name: Enable NGINX site
+  file:
+    src: /etc/nginx/sites-available/whmcs
+    dest: /etc/nginx/sites-enabled/whmcs
+    state: link
+
+- name: Remove default site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Restart NGINX
+  systemd:
+    name: nginx
+    state: restarted

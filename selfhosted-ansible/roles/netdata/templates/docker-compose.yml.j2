@@ -1,0 +1,26 @@
+services:
+  netdata:
+    image: "{{ netdata_image }}"
+    container_name: "{{ netdata_container_name }}"
+    ports:
+      - "{{ netdata_port }}:19999"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - netdata_config:/etc/netdata
+      - netdata_lib:/var/lib/netdata
+      - netdata_cache:/var/cache/netdata
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      - NETDATA_CLAIM_TOKEN={{ netdata_claim_token | default('') }}
+      - NETDATA_CLAIM_URL={{ netdata_claim_url | default('https://app.netdata.cloud') }}
+    restart: unless-stopped
+
+volumes:
+  netdata_config:
+  netdata_lib:
+  netdata_cache:

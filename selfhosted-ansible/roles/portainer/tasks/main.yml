@@ -1,0 +1,56 @@
+---
+- name: Create Portainer directory
+  file:
+    path: "{{ portainer_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Portainer subdirectories
+  file:
+    path: "{{ portainer_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - data
+
+- name: Deploy Portainer docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ portainer_path }}/docker-compose.yml"
+  notify: restart portainer
+
+- name: Start Portainer service
+  community.docker.docker_compose_v2:
+    project_src: "{{ portainer_path }}"
+    state: present
+
+- name: Wait for Portainer to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ portainer_http_port }}"
+    method: GET
+    status_code: 200
+  register: portainer_status
+  until: portainer_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display Portainer access information
+  debug:
+    msg: |
+      Portainer is now available at: http://{{ ansible_default_ipv4.address }}:{{ portainer_http_port }}
+      
+      🎯 Portainer Setup Instructions:
+      1. Navigate to the URL above
+      2. Create your admin account (first time setup)
+      3. Choose "Local" environment to manage this Docker host
+      4. Start managing all your containers with the web interface!
+      
+      ✨ Features you can now use:
+      - View and manage all containers, images, volumes
+      - Deploy new services with Stacks (docker-compose)
+      - Monitor resource usage and logs
+      - Manage networks and secrets
+      - Build and deploy from templates
+      
+      Note: The first user to access Portainer becomes the admin! 

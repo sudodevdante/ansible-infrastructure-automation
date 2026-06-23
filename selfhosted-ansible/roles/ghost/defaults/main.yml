@@ -1,0 +1,30 @@
+---
+# Default variables for ghost role
+ghost_path: /opt/ghost
+ghost_image: ghost:latest
+ghost_container_name: ghost
+ghost_internal_port: 2368
+
+# Restart policy
+ghost_restart_policy: unless-stopped
+
+# Environment variables (customize as needed)
+ghost_env:
+  # Critical: Tell Ghost its public URL for SSL
+  url: "https://ghost.{{ domain_name }}"
+  
+  # Database configuration (SQLite for simplicity)
+  database__client: sqlite3
+  database__connection__filename: /var/lib/ghost/content/data/ghost.db
+  
+  # Email configuration (optional - configure later)
+  # mail__transport: SMTP
+  # mail__options__service: Mailgun
+  # mail__options__auth__user: your-email@example.com
+  # mail__options__auth__pass: your-password
+  
+  # Performance & Security
+  NODE_ENV: production
+  
+  # Admin panel
+  admin__url: "https://ghost.{{ domain_name }}"

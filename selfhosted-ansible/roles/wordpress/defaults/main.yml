@@ -1,0 +1,12 @@
+---
+wordpress_path: /opt/wordpress
+wordpress_image: wordpress:latest
+wordpress_container_name: wordpress
+wordpress_db_image: mysql:5.7
+wordpress_db_container_name: db
+wordpress_db_root_password: "{{ vault_wordpress_db_root_password }}"
+wordpress_db_user: wordpress
+wordpress_db_password: "{{ vault_wordpress_db_password }}"
+wordpress_db_name: wordpress
+wordpress_http_port: "{{ service_ports.wordpress.web | default(8082) }}"
+

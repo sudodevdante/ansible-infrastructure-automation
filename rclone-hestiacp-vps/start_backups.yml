@@ -1,0 +1,5 @@
+- name: Daily WordPress wp-content tar.gz + db.sql backup to GDrive
+  hosts: all
+  become: true
+  roles:
+    - wordpress_tar_backup

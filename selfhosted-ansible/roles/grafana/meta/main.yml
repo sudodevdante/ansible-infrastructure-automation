@@ -1,0 +1,9 @@
+---
+galaxy_info:
+  author: "Selfhosted Ansible Setup"
+  description: "Deploy grafana with automatic SSL"
+  license: MIT
+  min_ansible_version: "2.9"
+
+dependencies:
+  - role: docker

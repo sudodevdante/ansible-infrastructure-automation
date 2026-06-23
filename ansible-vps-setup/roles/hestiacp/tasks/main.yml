@@ -1,0 +1,24 @@
+- name: Install dependencies
+  apt:
+    name:
+      - curl
+      - sudo
+    state: present
+    update_cache: yes
+
+- name: Download HestiaCP install script
+  get_url:
+    url: https://raw.githubusercontent.com/hestiacp/hestiacp/release/install/hst-install.sh
+    dest: /root/hst-install.sh
+    mode: '0755'
+
+- name: Run HestiaCP installer
+  shell: |
+    bash /root/hst-install.sh --force \
+    --with-debs \
+    --hostname {{ hestia_hostname }} \
+    --email {{ hestia_email }} \
+    --password {{ hestia_password }}
+    --interactive no
+  args:
+    creates: /usr/local/hestia

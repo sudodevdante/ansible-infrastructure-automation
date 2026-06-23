@@ -1,0 +1,128 @@
+#!/bin/bash
+set -e
+
+# Use the site-specific account or the default fallback.
+{% if item.user is defined %}
+USER="{{ item.user }}"
+{% else %}
+USER="{{ default_user | default('deploy') }}"
+{% endif %}
+SITENAME="{{ item.sitename }}"
+# Use the site-specific rclone remote or the default fallback.
+{% if item.rclone_remote is defined %}
+REMOTE="{{ item.rclone_remote }}"
+{% else %}
+REMOTE="{{ default_rclone_remote | default('gdrive') }}"
+{% endif %}
+# Use the custom remote path or the default path.
+{% if item.remote_path is defined %}
+REMOTE_DIR="{{ item.remote_path }}"
+{% else %}
+REMOTE_DIR="wp-backups/$SITENAME"
+{% endif %}
+LOCAL_DIR="/home/$USER/backups/$SITENAME"
+
+echo "🧹 Starting 48-hour rolling cleanup for $SITENAME"
+echo "👤 User: $USER"
+echo "☁️  Remote: $REMOTE:$REMOTE_DIR"
+echo "📁 Local: $LOCAL_DIR"
+echo "📋 Policy: Keep 2 most recent .sql and 2 most recent .tar.gz files"
+
+# === REMOTE CLEANUP ===
+echo ""
+echo "📂 Remote: retaining only the 2 newest .sql files"
+{% raw %}
+if rclone lsf "$REMOTE:$REMOTE_DIR" --files-only | grep -q '\.sql'; then
+    # Sort files by their date-based names, retain the newest 2, and remove the rest.
+    rclone lsf "$REMOTE:$REMOTE_DIR" --files-only | grep '\.sql' | sort | head -n -2 | while read -r f; do
+        if [ ! -z "$f" ]; then
+            echo "🗑️  Removing old remote SQL file: $f"
+            rclone delete "$REMOTE:$REMOTE_DIR/$f"
+        fi
+    done
+    
+    # Show the files that were retained.
+    KEPT_SQL=$(rclone lsf "$REMOTE:$REMOTE_DIR" --files-only | grep '\.sql' | sort | tail -n 2)
+    if [ ! -z "$KEPT_SQL" ]; then
+        echo "✅ Retained remote SQL files:"
+        echo "$KEPT_SQL" | while read -r f; do echo "   📄 $f"; done
+    fi
+else
+    echo "📂 No SQL files found on the remote"
+fi
+
+echo ""
+echo "📂 Remote: retaining only the 2 newest .tar.gz files"
+if rclone lsf "$REMOTE:$REMOTE_DIR" --files-only | grep -q '\.tar\.gz'; then
+    # Sort files by their date-based names, retain the newest 2, and remove the rest.
+    rclone lsf "$REMOTE:$REMOTE_DIR" --files-only | grep '\.tar\.gz' | sort | head -n -2 | while read -r f; do
+        if [ ! -z "$f" ]; then
+            echo "🗑️  Removing old remote TAR file: $f"
+            rclone delete "$REMOTE:$REMOTE_DIR/$f"
+        fi
+    done
+    
+    # Show the files that were retained.
+    KEPT_TAR=$(rclone lsf "$REMOTE:$REMOTE_DIR" --files-only | grep '\.tar\.gz' | sort | tail -n 2)
+    if [ ! -z "$KEPT_TAR" ]; then
+        echo "✅ Retained remote TAR files:"
+        echo "$KEPT_TAR" | while read -r f; do echo "   📦 $f"; done
+    fi
+else
+    echo "📂 No TAR.GZ files found on the remote"
+fi
+{% endraw %}
+
+# === LOCAL CLEANUP ===
+# Verify that the local directory exists.
+if [ ! -d "$LOCAL_DIR" ]; then
+    echo "⚠️  Local backup directory '$LOCAL_DIR' was not found; skipping it"
+else
+    echo ""
+    echo "📁 Local: retaining only the 2 newest .sql files"
+    {% raw %}
+    if ls "$LOCAL_DIR"/*.sql 1> /dev/null 2>&1; then
+        # Sort files by their date-based names, retain the newest 2, and remove the rest.
+        ls -1 "$LOCAL_DIR" | grep '\.sql' | sort | head -n -2 | while read -r f; do
+            if [ ! -z "$f" ]; then
+                echo "🗑️  Removing old local SQL file: $f"
+                rm -f "$LOCAL_DIR/$f"
+            fi
+        done
+        
+        # Show the files that were retained.
+        KEPT_SQL_LOCAL=$(ls -1 "$LOCAL_DIR" | grep '\.sql' | sort | tail -n 2)
+        if [ ! -z "$KEPT_SQL_LOCAL" ]; then
+            echo "✅ Retained local SQL files:"
+            echo "$KEPT_SQL_LOCAL" | while read -r f; do echo "   📄 $f"; done
+        fi
+    else
+        echo "📁 No SQL files found in $LOCAL_DIR"
+    fi
+
+    echo ""
+    echo "📁 Local: retaining only the 2 newest .tar.gz files"
+    if ls "$LOCAL_DIR"/*.tar.gz 1> /dev/null 2>&1; then
+        # Sort files by their date-based names, retain the newest 2, and remove the rest.
+        ls -1 "$LOCAL_DIR" | grep '\.tar\.gz' | sort | head -n -2 | while read -r f; do
+            if [ ! -z "$f" ]; then
+                echo "🗑️  Removing old local TAR file: $f"
+                rm -f "$LOCAL_DIR/$f"
+            fi
+        done
+        
+        # Show the files that were retained.
+        KEPT_TAR_LOCAL=$(ls -1 "$LOCAL_DIR" | grep '\.tar\.gz' | sort | tail -n 2)
+        if [ ! -z "$KEPT_TAR_LOCAL" ]; then
+            echo "✅ Retained local TAR files:"
+            echo "$KEPT_TAR_LOCAL" | while read -r f; do echo "   📦 $f"; done
+        fi
+    else
+        echo "📁 No TAR.GZ files found in $LOCAL_DIR"
+    fi
+    {% endraw %}
+fi
+
+echo ""
+echo "✅ 48-hour rolling cleanup completed for $SITENAME"
+echo "📊 Policy: at most 2 .sql and 2 .tar.gz files, both locally and remotely"

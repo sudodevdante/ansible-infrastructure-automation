@@ -1,0 +1,6 @@
+- name: Setup Pi-hole
+  hosts: servers
+  become: true
+  roles:
+    - docker
+    - pihole 

@@ -1,0 +1,9 @@
+# Fallback values; site-specific configuration belongs in host_vars.
+# Empty by default and overridden through host_vars.
+sites: []
+
+# Fallback account for sites without a dedicated account.
+default_user: deploy
+# Fallback remote for sites without a dedicated remote.
+default_rclone_remote: gdrive
+backup_time: "0 2 * * *"

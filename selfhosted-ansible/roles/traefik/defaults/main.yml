@@ -1,0 +1,8 @@
+---
+# Default variables for Traefik role
+traefik_path: /opt/traefik
+traefik_image: traefik:latest
+traefik_container_name: traefik
+traefik_http_port: "{{ service_ports.traefik.http | default(8080) }}"
+traefik_https_port: "{{ service_ports.traefik.https | default(8443) }}"
+traefik_dashboard_port: "{{ service_ports.traefik.dashboard | default(8180) }}"

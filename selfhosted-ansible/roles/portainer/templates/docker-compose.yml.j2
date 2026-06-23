@@ -1,0 +1,47 @@
+services:
+  portainer:
+    image: "{{ portainer_image }}"
+    container_name: "{{ portainer_container_name }}"
+    restart: "{{ portainer_restart_policy }}"
+    ports:
+      - "{{ portainer_http_port }}:9000"
+    volumes:
+      - portainer_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      # Basic configuration
+      PORTAINER_HTTP_ENABLED: "true"
+{% if portainer_host != "" %}
+      PORTAINER_HOST: "{{ portainer_host }}"
+{% endif %}
+      
+{% if portainer_hide_labels | length > 0 %}
+      # Hide specific labels
+      PORTAINER_HIDE_LABELS: "{{ portainer_hide_labels | join(',') }}"
+{% endif %}
+
+{% if portainer_enable_edge_compute %}
+      # Edge compute settings
+      EDGE_COMPUTE: "1"
+{% endif %}
+
+{% if portainer_extra_env | length > 0 %}
+      # Additional environment variables
+{% for key, value in portainer_extra_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    
+    networks:
+      - portainer
+
+networks:
+  portainer:
+    driver: bridge
+
+volumes:
+  portainer_data: 

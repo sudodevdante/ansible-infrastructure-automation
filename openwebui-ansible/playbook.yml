@@ -1,0 +1,8 @@
+- name: Setup OpenWebUI with Ollama and HTTPS via Traefik
+  hosts: vps
+  become: true
+  roles:
+    - docker
+    - traefik
+    - ollama
+    - openwebui

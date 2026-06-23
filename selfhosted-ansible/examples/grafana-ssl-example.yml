@@ -1,0 +1,44 @@
+services:
+  grafana:
+    image: "grafana/grafana:latest"
+    container_name: "grafana"
+    restart: unless-stopped
+    
+    # No ports needed - Traefik handles routing
+    expose:
+      - "3000"
+    
+    # SSL via Traefik (copy-paste these labels)
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.{{ domain_name }}`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=letsencrypt"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+      
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.grafana-http.rule=Host(`grafana.{{ domain_name }}`)"
+      - "traefik.http.routers.grafana-http.entrypoints=web"
+      - "traefik.http.routers.grafana-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=secure_password
+    
+    volumes:
+      - grafana_data:/var/lib/grafana
+    
+    networks:
+      - traefik
+      - grafana
+
+networks:
+  traefik:
+    external: true
+  grafana:
+    driver: bridge
+
+volumes:
+  grafana_data:
+
+# Result: https://grafana.sudosallie.com - Automatic SSL! 🔒 

@@ -1,0 +1,46 @@
+- name: Install PyMySQL (required for Ansible MySQL modules)
+  apt:
+    name: python3-pymysql
+    state: present
+
+- name: Install MariaDB
+  apt:
+    name: mariadb-server
+    state: present
+
+- name: Start and enable MariaDB
+  systemd:
+    name: mariadb
+    enabled: yes
+    state: started
+
+- name: Set root password (only if not set)
+  mysql_user:
+    name: root
+    host: localhost
+    password: "{{ db_root_pass }}"
+    plugin: mysql_native_password
+    priv: "*.*:ALL,GRANT"
+    state: present
+    login_user: root
+    login_password: "{{ db_root_pass }}"
+    check_implicit_admin: true
+  ignore_errors: true
+
+
+
+- name: Create WHMCS DB
+  mysql_db:
+    name: "{{ db_whmcs_name }}"
+    state: present
+    login_user: root
+    login_password: "{{ db_root_pass }}"
+
+- name: Create WHMCS DB user
+  mysql_user:
+    name: "{{ db_whmcs_user }}"
+    password: "{{ db_whmcs_pass }}"
+    priv: "{{ db_whmcs_name }}.*:ALL"
+    state: present
+    login_user: root
+    login_password: "{{ db_root_pass }}"

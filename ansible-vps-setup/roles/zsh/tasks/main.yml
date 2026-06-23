@@ -1,0 +1,43 @@
+- name: Install zsh
+  apt:
+    name: zsh
+    state: present
+
+- name: Install Oh My Zsh
+  shell: |
+    export RUNZSH=no
+    export CHSH=no
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  args:
+    creates: ~/.oh-my-zsh
+
+- name: Set zsh as default shell for the current user
+  user:
+    name: "{{ ansible_user }}"
+    shell: /usr/bin/zsh
+
+- name: Install ZSH plugins
+  git:
+    repo: "{{ item.repo }}"
+    dest: "{{ item.dest }}"
+  loop:
+    - { repo: 'https://github.com/zsh-users/zsh-autosuggestions', dest: '/root/.oh-my-zsh/custom/plugins/zsh-autosuggestions' }
+    - { repo: 'https://github.com/zsh-users/zsh-syntax-highlighting', dest: '/root/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting' }
+
+- name: Update plugins in .zshrc
+  lineinfile:
+    path: /root/.zshrc
+    regexp: '^plugins='
+    line: 'plugins=(git zsh-autosuggestions zsh-syntax-highlighting)'
+
+- name: Install Powerlevel10k theme
+  git:
+    repo: https://github.com/romkatv/powerlevel10k.git
+    dest: /root/.oh-my-zsh/custom/themes/powerlevel10k
+
+- name: Set Powerlevel10k as default theme in .zshrc
+  lineinfile:
+    path: /root/.zshrc
+    regexp: '^ZSH_THEME='
+    line: 'ZSH_THEME="powerlevel10k/powerlevel10k"'
+

@@ -1,0 +1,100 @@
+services:
+  db:
+    image: "{{ nextcloud_db_image }}"
+    container_name: "{{ nextcloud_db_container_name }}"
+    restart: unless-stopped
+    volumes:
+      - nextcloud_db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: "{{ nextcloud_db_name }}"
+      POSTGRES_USER: "{{ nextcloud_db_user }}"
+      POSTGRES_PASSWORD: "{{ nextcloud_db_password }}"
+    networks:
+      - nextcloud
+
+{% if nextcloud_enable_redis %}
+  redis:
+    image: "{{ nextcloud_redis_image }}"
+    container_name: "{{ nextcloud_redis_container_name }}"
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass "{{ nextcloud_db_password }}"
+    volumes:
+      - nextcloud_redis:/data
+    networks:
+      - nextcloud
+{% endif %}
+
+  nextcloud:
+    image: "{{ nextcloud_image }}"
+    container_name: "{{ nextcloud_container_name }}"
+    restart: unless-stopped
+    ports:
+      - "{{ nextcloud_http_port }}:80"
+    links:
+      - db
+{% if nextcloud_enable_redis %}
+      - redis
+{% endif %}
+    volumes:
+      - nextcloud_app:/var/www/html
+      - "{{ nextcloud_path }}/config:/var/www/html/config"
+      - "{{ nextcloud_path }}/data:/var/www/html/data"
+      - "{{ nextcloud_path }}/apps:/var/www/html/custom_apps"
+    environment:
+      # Database configuration
+      POSTGRES_HOST: db
+      POSTGRES_DB: "{{ nextcloud_db_name }}"
+      POSTGRES_USER: "{{ nextcloud_db_user }}"
+      POSTGRES_PASSWORD: "{{ nextcloud_db_password }}"
+      
+      # Admin account
+      NEXTCLOUD_ADMIN_USER: "{{ nextcloud_admin_user }}"
+      NEXTCLOUD_ADMIN_PASSWORD: "{{ nextcloud_admin_password }}"
+      
+      # Trusted domains
+      NEXTCLOUD_TRUSTED_DOMAINS: "{{ nextcloud_trusted_domains | join(' ') }}"
+      
+      # Upload limits
+      PHP_UPLOAD_LIMIT: "{{ nextcloud_upload_max_filesize }}"
+      PHP_MEMORY_LIMIT: "{{ nextcloud_memory_limit }}"
+      
+      # Performance and caching
+{% if nextcloud_enable_redis %}
+      REDIS_HOST: redis
+      REDIS_HOST_PASSWORD: "{{ nextcloud_db_password }}"
+{% endif %}
+      
+      # Security settings
+      OVERWRITEPROTOCOL: "{{ nextcloud_overwrite_protocol }}"
+{% if nextcloud_overwrite_host != "" %}
+      OVERWRITEHOST: "{{ nextcloud_overwrite_host }}"
+{% endif %}
+{% if nextcloud_overwrite_webroot != "" %}
+      OVERWRITEWEBROOT: "{{ nextcloud_overwrite_webroot }}"
+{% endif %}
+      
+      # Additional PHP configuration
+      PHP_OPCACHE_ENABLE: "{{ '1' if nextcloud_enable_opcache else '0' }}"
+      PHP_OPCACHE_MEMORY_CONSUMPTION: "128"
+      PHP_OPCACHE_MAX_ACCELERATED_FILES: "10000"
+      PHP_OPCACHE_REVALIDATE_FREQ: "1"
+      PHP_OPCACHE_SAVE_COMMENTS: "1"
+    
+    depends_on:
+      - db
+{% if nextcloud_enable_redis %}
+      - redis
+{% endif %}
+    networks:
+      - nextcloud
+
+networks:
+  nextcloud:
+    driver: bridge
+
+volumes:
+  nextcloud_db:
+  nextcloud_app:
+{% if nextcloud_enable_redis %}
+  nextcloud_redis:
+{% endif %} 

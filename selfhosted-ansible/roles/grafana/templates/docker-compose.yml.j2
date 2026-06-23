@@ -1,0 +1,53 @@
+services:
+  grafana:
+    image: "{{ grafana_image }}"
+    container_name: "{{ grafana_container_name }}"
+    restart: "{{ grafana_restart_policy }}"
+    
+    # Expose internal port (no external port mapping needed)
+    expose:
+      - "{{ grafana_internal_port }}"
+    
+    # SSL via Traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.{{ domain_name }}`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls.certresolver=letsencrypt"
+      - "traefik.http.services.grafana.loadbalancer.server.port={{ grafana_internal_port }}"
+      
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.grafana-http.rule=Host(`grafana.{{ domain_name }}`)"
+      - "traefik.http.routers.grafana-http.entrypoints=web"
+      - "traefik.http.routers.grafana-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    
+    # Environment variables
+{% if grafana_env | length > 0 %}
+    environment:
+{% for key, value in grafana_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+    
+    # Data persistence
+    volumes:
+      - grafana_data:/data
+    
+    # Networks
+    networks:
+      - traefik      # External network for SSL
+      - grafana # Internal network
+    
+    # Security
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  traefik:
+    external: true
+  grafana:
+    driver: bridge
+
+volumes:
+  grafana_data:

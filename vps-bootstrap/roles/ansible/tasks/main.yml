@@ -1,0 +1,6 @@
+---
+- name: Install Ansible
+  apt:
+    name: ansible
+    state: present
+

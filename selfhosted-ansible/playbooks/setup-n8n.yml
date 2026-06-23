@@ -1,0 +1,43 @@
+---
+- name: Deploy n8n workflow automation platform
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - n8n
+
+  post_tasks:
+    - name: Show n8n service information
+      debug:
+        msg: |
+          ================================================================
+          n8n Workflow Automation Platform has been deployed successfully!
+          ================================================================
+          
+          🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ service_ports.n8n.web | default(8086) }}
+          
+          {% if n8n_basic_auth_active | default(true) %}
+          🔐 Login Credentials:
+             Username: {{ n8n_basic_auth_user | default('admin') }}
+             Password: {{ n8n_basic_auth_password | default('n8n_admin_password') }}
+          {% endif %}
+          
+          📚 Getting Started:
+          • n8n is a workflow automation tool that helps you automate tasks
+          • Connect different apps and services with visual workflows  
+          • Access hundreds of pre-built integrations and nodes
+          • Create powerful automations without coding
+          
+          🛠️ Management Commands:
+          • View logs: docker-compose -f {{ n8n_path | default('/opt/n8n') }}/docker-compose.yml logs -f
+          • Restart: docker-compose -f {{ n8n_path | default('/opt/n8n') }}/docker-compose.yml restart
+          • Stop: docker-compose -f {{ n8n_path | default('/opt/n8n') }}/docker-compose.yml down
+          
+          ⚠️  Security Notes:
+          • Change the default password after first login
+          • Configure proper firewall rules for production use
+          • Consider setting up HTTPS for secure access
+          
+          ================================================================ 

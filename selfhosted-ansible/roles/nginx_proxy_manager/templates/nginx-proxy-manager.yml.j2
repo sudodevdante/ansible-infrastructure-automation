@@ -1,0 +1,18 @@
+services:
+  app:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    ports:
+      - "{{ service_ports.nginx_proxy_manager.http | default(80) }}:80"
+      - "{{ service_ports.nginx_proxy_manager.https | default(443) }}:443"
+      - "{{ service_ports.nginx_proxy_manager.admin | default(8181) }}:81"
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    restart: unless-stopped
+    environment:
+      DB_SQLITE_FILE: "/data/database.sqlite"
+
+volumes:
+  npm_data:
+  npm_letsencrypt:

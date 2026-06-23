@@ -1,0 +1,32 @@
+---
+pihole_path: /opt/pihole
+pihole_image: pihole/pihole:latest
+pihole_container_name: pihole
+pihole_web_port: "{{ service_ports.pihole.web | default(8084) }}"
+pihole_dns_port: "{{ service_ports.pihole.dns | default(5353) }}"
+pihole_dhcp_port: "{{ service_ports.pihole.dhcp | default(67) }}"
+pihole_admin_password: "{{ vault_pihole_admin_password }}"
+pihole_webpassword: "{{ pihole_admin_password }}"
+pihole_dns1: "1.1.1.1"
+pihole_dns2: "1.0.0.1"
+pihole_dns_fallback1: "8.8.8.8"
+pihole_dns_fallback2: "8.8.4.4"
+pihole_timezone: "Europe/Amsterdam"
+pihole_interface: eth0
+pihole_ipv6: false
+pihole_dnsmasq_listening: all
+pihole_query_logging: true
+pihole_install_web_server: true
+pihole_install_web_interface: true
+pihole_dhcp_active: false
+pihole_dhcp_start: ""
+pihole_dhcp_end: ""
+pihole_dhcp_router: ""
+pihole_custom_dns_records: []
+pihole_additional_blocklists: []
+pihole_cache_size: 10000
+pihole_log_queries: true
+pihole_log_destination: file
+pihole_blocking_mode: default
+pihole_privacy_level: 0
+

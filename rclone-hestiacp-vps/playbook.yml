@@ -1,0 +1,6 @@
+- name: Dynamic WordPress 48-hour rolling backup to multiple cloud providers
+  hosts: all
+  become: true
+  roles:
+    - wordpress_tar_backup
+    - cleanup_old_backups

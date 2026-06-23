@@ -1,0 +1,6 @@
+---
+# Default variables for Netdata role
+netdata_path: /opt/netdata
+netdata_image: netdata/netdata:latest
+netdata_container_name: netdata
+netdata_port: "{{ service_ports.netdata.web | default(19999) }}"

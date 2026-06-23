@@ -1,0 +1,52 @@
+---
+- name: Create ghost directory
+  file:
+    path: "{{ ghost_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Ensure Traefik external network exists
+  community.docker.docker_network:
+    name: traefik
+    driver: bridge
+
+- name: Deploy ghost docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ ghost_path }}/docker-compose.yml"
+  notify: restart ghost
+
+- name: Start ghost service
+  community.docker.docker_compose_v2:
+    project_src: "{{ ghost_path }}"
+    state: present
+
+- name: Wait for ghost to be ready via SSL
+  uri:
+    url: "https://ghost.{{ domain_name }}"
+    method: GET
+    status_code: 200
+    validate_certs: false
+  register: ghost_status
+  until: ghost_status.status == 200
+  retries: 15
+  delay: 10
+  ignore_errors: true
+
+- name: Display ghost access information
+  debug:
+    msg: |
+      🎉 ghost is now available at: https://ghost.{{ domain_name }}
+      
+      🔒 SSL: Automatic Let's Encrypt certificate
+      🌐 HTTP redirects to HTTPS automatically
+      
+      ⚙️ Management:
+      • Logs: docker-compose -f {{ ghost_path }}/docker-compose.yml logs -f
+      • Restart: docker-compose -f {{ ghost_path }}/docker-compose.yml restart
+      • Stop: docker-compose -f {{ ghost_path }}/docker-compose.yml down
+      
+      📋 Don't forget to add DNS A record:
+      Name: ghost
+      Type: A
+      Value: YOUR_SERVER_IP

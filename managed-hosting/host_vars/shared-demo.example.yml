@@ -1,0 +1,6 @@
+---
+clients:
+  - name: "customer_demo"
+    domain: "customer.example.com"
+    user: "customer_demo"
+

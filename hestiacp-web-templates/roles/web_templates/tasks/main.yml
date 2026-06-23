@@ -1,0 +1,21 @@
+- name: Deploy Apache templates
+  copy:
+    src: "apache/{{ item }}"
+    dest: "{{ apache_template_path }}/{{ item }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - oxyho_default.tpl
+    - oxyho_default.stpl
+
+- name: Deploy Nginx templates
+  copy:
+    src: "nginx/{{ item }}"
+    dest: "{{ nginx_template_path }}/{{ item }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - oxyho_default.tpl
+    - oxyho_default.stpl

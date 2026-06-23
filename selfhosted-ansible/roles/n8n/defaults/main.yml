@@ -1,0 +1,33 @@
+---
+n8n_path: /opt/n8n
+n8n_image: docker.n8n.io/n8nio/n8n
+n8n_container_name: n8n
+n8n_use_postgres: false
+n8n_db_image: postgres:15
+n8n_db_container_name: n8n_db
+n8n_db_name: n8n
+n8n_db_user: n8n
+n8n_db_password: "{{ vault_n8n_db_password }}"
+n8n_http_port: "{{ service_ports.n8n.web | default(5678) }}"
+n8n_basic_auth_active: true
+n8n_basic_auth_user: admin
+n8n_basic_auth_password: "{{ vault_n8n_basic_auth_password }}"
+n8n_timezone: Europe/Amsterdam
+n8n_runners_enabled: true
+n8n_executions_timeout: 3600
+n8n_executions_timeout_max: 7200
+n8n_security_audit_on_post_update: true
+n8n_webhook_url: "http://{{ ansible_default_ipv4.address }}:{{ n8n_http_port }}"
+n8n_editor_base_url: "http://{{ ansible_default_ipv4.address }}:{{ n8n_http_port }}"
+n8n_log_level: info
+n8n_log_output: console
+n8n_executions_data_save_on_error: all
+n8n_executions_data_save_on_success: all
+n8n_executions_data_prune: true
+n8n_executions_data_max_age: 168
+n8n_smtp_host: ""
+n8n_smtp_port: 587
+n8n_smtp_user: ""
+n8n_smtp_pass: ""
+n8n_smtp_sender: ""
+

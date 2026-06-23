@@ -1,0 +1,29 @@
+---
+- name: Create Traefik directory
+  file:
+    path: "{{ traefik_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy Traefik docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ traefik_path }}/docker-compose.yml"
+  notify: restart traefik
+
+- name: Create external traefik network
+  community.docker.docker_network:
+    name: traefik
+    driver: bridge
+
+- name: Start Traefik service
+  community.docker.docker_compose_v2:
+    project_src: "{{ traefik_path }}"
+    state: present
+
+- name: Ensure Traefik is connected to its own external network
+  community.docker.docker_network:
+    name: traefik
+    connected:
+      - "{{ traefik_container_name }}"
+    appends: yes

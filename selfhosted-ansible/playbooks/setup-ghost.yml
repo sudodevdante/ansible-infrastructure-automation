@@ -1,0 +1,39 @@
+---
+- name: Deploy ghost with SSL
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - ghost
+
+  post_tasks:
+    - name: Show ghost SSL information
+      debug:
+        msg: |
+          ================================================================
+          🎉 ghost Successfully Deployed with SSL!
+          ================================================================
+          
+          🌐 HTTPS Access: https://ghost.{{ domain_name }}
+          🔒 SSL Certificate: Automatic Let's Encrypt
+          🔄 HTTP → HTTPS: Automatic redirect
+          
+          📋 DNS Configuration Required:
+          Add this A record to your DNS:
+          
+          Name: ghost
+          Type: A  
+          Value: {{ ansible_default_ipv4.address }}
+          TTL: 300
+          
+          ⏱️ Wait 5-15 minutes for DNS propagation
+          ✅ Then access: https://ghost.sudosallie.com
+          
+          🛠️ Management Commands:
+          • Deploy: ansible-playbook playbooks/setup-ghost.yml -l new
+          • Logs: docker-compose -f /opt/ghost/docker-compose.yml logs -f
+          • Restart: docker-compose -f /opt/ghost/docker-compose.yml restart
+          
+          ================================================================

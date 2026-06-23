@@ -1,0 +1,53 @@
+- name: Copy aliases file to /etc/profile.d/
+  copy:
+    src: aliases.sh
+    dest: /etc/profile.d/aliases.sh
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Get non-root users with UID >= 1000
+  command: "awk -F: '$3 >= 1000 && $1 != \"nobody\" { print $1 }' /etc/passwd"
+  register: user_list
+
+- name: Define all users to update (including root)
+  set_fact:
+    target_users: "{{ user_list.stdout_lines + ['root'] }}"
+
+- name: Ensure source line in .bashrc for each user
+  lineinfile:
+    path: "/home/{{ item }}/.bashrc"
+    line: 'source /etc/profile.d/aliases.sh'
+    create: yes
+    state: present
+  when: item != 'root'
+  loop: "{{ target_users }}"
+  ignore_errors: yes
+
+- name: Ensure source line in .zshrc for each user
+  blockinfile:
+    path: "/home/{{ item }}/.zshrc"
+    marker: "# {mark} ANSIBLE MANAGED ALIASES"
+    block: |
+      # Load custom aliases
+      source /etc/profile.d/aliases.sh
+  when: item != 'root'
+  loop: "{{ target_users }}"
+  ignore_errors: yes
+
+- name: Ensure root .bashrc includes aliases
+  lineinfile:
+    path: /root/.bashrc
+    line: 'source /etc/profile.d/aliases.sh'
+    create: yes
+    state: present
+  ignore_errors: yes
+
+- name: Ensure root .zshrc includes aliases
+  blockinfile:
+    path: /root/.zshrc
+    marker: "# {mark} ANSIBLE MANAGED ALIASES"
+    block: |
+      # Load custom aliases
+      source /etc/profile.d/aliases.sh
+  ignore_errors: yes

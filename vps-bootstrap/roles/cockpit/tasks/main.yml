@@ -1,0 +1,12 @@
+---
+- name: Install Cockpit
+  apt:
+    name: cockpit
+    state: present
+
+- name: Enable and start Cockpit
+  service:
+    name: cockpit
+    enabled: true
+    state: started
+

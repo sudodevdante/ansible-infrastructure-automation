@@ -1,0 +1,17 @@
+---
+- name: Download Webmin deb
+  get_url:
+    url: http://www.webmin.com/download/deb/webmin-current.deb
+    dest: /tmp/webmin.deb
+
+- name: Install Webmin
+  apt:
+    deb: /tmp/webmin.deb
+    state: present
+
+- name: Ensure Webmin is running
+  service:
+    name: webmin
+    enabled: true
+    state: started
+

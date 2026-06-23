@@ -1,0 +1,23 @@
+---
+- name: Install Fail2Ban
+  apt:
+    name: fail2ban
+    state: present
+
+- name: Ensure Fail2Ban is running
+  service:
+    name: fail2ban
+    enabled: true
+    state: started
+
+- name: Disable root SSH login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^PermitRootLogin'
+    line: 'PermitRootLogin no'
+
+- name: Restart SSH service
+  service:
+    name: ssh
+    state: restarted
+

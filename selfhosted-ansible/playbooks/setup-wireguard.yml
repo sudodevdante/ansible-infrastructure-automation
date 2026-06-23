@@ -1,0 +1,6 @@
+- name: Setup WireGuard VPN
+  hosts: servers
+  become: true
+  roles:
+    - docker
+    - wireguard 

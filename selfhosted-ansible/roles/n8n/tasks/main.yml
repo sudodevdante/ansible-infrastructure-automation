@@ -1,0 +1,57 @@
+---
+- name: Create n8n directory
+  file:
+    path: "{{ n8n_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create n8n subdirectories
+  file:
+    path: "{{ n8n_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - data
+    - config
+
+- name: Deploy n8n docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ n8n_path }}/docker-compose.yml"
+  notify: restart n8n
+
+- name: Start n8n service
+  community.docker.docker_compose_v2:
+    project_src: "{{ n8n_path }}"
+    state: present
+
+- name: Wait for n8n to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ n8n_http_port }}"
+    method: GET
+    status_code: 200
+    user: "{{ n8n_basic_auth_user if n8n_basic_auth_active else omit }}"
+    password: "{{ n8n_basic_auth_password if n8n_basic_auth_active else omit }}"
+    force_basic_auth: "{{ n8n_basic_auth_active }}"
+  register: n8n_status
+  until: n8n_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display n8n access information
+  debug:
+    msg: |
+      n8n is now available at: http://{{ ansible_default_ipv4.address }}:{{ n8n_http_port }}
+      {% if n8n_basic_auth_active %}
+      Basic Auth Username: {{ n8n_basic_auth_user }}
+      Basic Auth Password: {{ n8n_basic_auth_password }}
+      {% endif %}
+      
+      n8n is a powerful workflow automation tool. You can:
+      - Create automated workflows between different services
+      - Connect to APIs, databases, and cloud services
+      - Schedule tasks and trigger actions based on events
+      - Integrate with hundreds of different applications
+      
+      Note: Please change the default credentials after first login! 

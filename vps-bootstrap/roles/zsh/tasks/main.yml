@@ -1,0 +1,63 @@
+---
+- name: Install zsh and fonts
+  apt:
+    name:
+      - zsh
+      - fonts-powerline
+      - git
+    state: present
+
+- name: Install Oh My Zsh
+  become: false
+  shell: |
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+  args:
+    creates: ~/.oh-my-zsh
+
+- name: Clone powerlevel10k theme
+  git:
+    repo: https://github.com/romkatv/powerlevel10k.git
+    dest: ~/.oh-my-zsh/custom/themes/powerlevel10k
+    depth: 1
+
+- name: Clone zsh-autosuggestions plugin
+  git:
+    repo: https://github.com/zsh-users/zsh-autosuggestions.git
+    dest: ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+    depth: 1
+
+- name: Clone zsh-syntax-highlighting plugin
+  git:
+    repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
+    dest: ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+    depth: 1
+
+- name: Set ZSH theme to powerlevel10k
+  lineinfile:
+    path: ~/.zshrc
+    regexp: '^ZSH_THEME='
+    line: 'ZSH_THEME="powerlevel10k/powerlevel10k"'
+
+- name: Enable Oh My Zsh plugins
+  replace:
+    path: ~/.zshrc
+    regexp: '^plugins=.*'
+    replace: 'plugins=(git docker history-substring-search zoxide fzf zsh-autosuggestions zsh-syntax-highlighting)'
+
+- name: Source syntax highlighting at end of .zshrc
+  lineinfile:
+    path: ~/.zshrc
+    line: 'source ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh'
+    insertafter: EOF
+
+- name: Source autosuggestions at end of .zshrc
+  lineinfile:
+    path: ~/.zshrc
+    line: 'source ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh'
+    insertafter: EOF
+
+- name: Change default shell to zsh
+  user:
+    name: "{{ ansible_user }}"
+    shell: /usr/bin/zsh
+

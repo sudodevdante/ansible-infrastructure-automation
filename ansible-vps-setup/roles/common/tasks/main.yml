@@ -1,0 +1,21 @@
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Upgrade all packages
+  apt:
+    upgrade: dist
+
+- name: Install basic useful packages
+  apt:
+    name:
+      - curl
+      - git
+      - ufw
+      - unzip
+      - btop
+      - bat
+      - mosh
+      - ncdu
+      - software-properties-common
+    state: present

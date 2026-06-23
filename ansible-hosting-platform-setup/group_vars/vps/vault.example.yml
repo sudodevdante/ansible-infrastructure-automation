@@ -1,0 +1,8 @@
+---
+# Copy to vault.yml, insert real values, then encrypt with ansible-vault.
+vault_db_root_pass: "replace-me"
+vault_db_whmcs_pass: "replace-me"
+vault_whmcs_download_url: "https://example.com/private-download.zip"
+vault_whmcs_license_key: "replace-me"
+vault_whmcs_admin_pass: "replace-me"
+

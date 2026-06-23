@@ -1,0 +1,24 @@
+---
+timezone: "Europe/Amsterdam"
+server_hostname: "vps.example.com"
+server_admin_email: "admin@example.com"
+disable_root_login: true
+ssh_port: 22
+fail2ban_enabled: true
+wp_cli_auto_update: true
+zsh_theme: "robbyrussell"
+install_oh_my_zsh: true
+common_packages:
+  - curl
+  - wget
+  - git
+  - htop
+  - nano
+  - vim
+  - unzip
+  - software-properties-common
+  - apt-transport-https
+  - ca-certificates
+  - gnupg
+  - lsb-release
+

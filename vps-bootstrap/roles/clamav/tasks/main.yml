@@ -1,0 +1,14 @@
+---
+- name: Install ClamAV antivirus
+  apt:
+    name:
+      - clamav
+      - clamav-freshclam
+    state: present
+    update_cache: true
+
+- name: Ensure freshclam service is started and enabled
+  service:
+    name: clamav-freshclam
+    state: started
+    enabled: true

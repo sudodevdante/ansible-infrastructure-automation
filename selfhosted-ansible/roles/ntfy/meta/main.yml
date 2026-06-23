@@ -1,0 +1,29 @@
+---
+galaxy_info:
+  author: "Selfhosted Ansible Setup"
+  description: "Deploy ntfy push notification server"
+  license: MIT
+  min_ansible_version: "2.9"
+  
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+
+  galaxy_tags:
+    - ntfy
+    - notifications
+    - push
+    - messaging
+    - docker
+    - selfhosted
+    - webhooks
+    - alerts
+
+dependencies:
+  - role: docker 

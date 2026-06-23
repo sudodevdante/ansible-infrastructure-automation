@@ -1,0 +1,29 @@
+- name: Backup WordPress clients on this host
+  hosts: shared_vps
+  gather_facts: false
+  become: false
+
+  tasks:
+    - name: Set timestamp
+      set_fact:
+        backup_timestamp: "{{ lookup('pipe', 'date +%Y-%m-%d_%H-%M-%S') }}"
+
+    - name: Load clients from host_vars explicitly
+      include_vars:
+        file: "../host_vars/{{ inventory_hostname }}.yml"
+      when: clients is not defined
+
+    - name: Fail clearly if no clients defined
+      fail:
+        msg: "No clients defined for this host (check host_vars/{{ inventory_hostname }}.yml)"
+      when: clients is not defined
+
+    - name: Debug show which clients are defined
+      debug:
+        var: clients
+
+    - name: Backup each defined client
+      include_tasks: backup-one.yml
+      loop: "{{ clients }}"
+      loop_control:
+        loop_var: client

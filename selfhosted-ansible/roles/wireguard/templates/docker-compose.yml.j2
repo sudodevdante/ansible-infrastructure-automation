@@ -1,0 +1,45 @@
+services:
+  wireguard:
+    image: "{{ wireguard_image }}"
+    container_name: "{{ wireguard_container_name }}"
+    restart: unless-stopped
+    
+    # Network configuration
+    ports:
+      - "{{ wireguard_vpn_port }}:51820/udp"  # WireGuard VPN port
+      - "{{ wireguard_web_port }}:51821/tcp"  # Web interface
+    
+    # Capabilities required for VPN functionality
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    
+    # System control access for network configuration
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv4.ip_forward=1
+    
+    # Volume mounts for persistence
+    volumes:
+      - "{{ wireguard_path }}/config:/config"
+      - /lib/modules:/lib/modules:ro
+    
+    # Environment variables
+    environment:
+      # Basic LinuxServer configuration
+      PUID: "1000"
+      PGID: "1000"
+      TZ: "{{ wireguard_timezone }}"
+      SERVERURL: "{{ wireguard_external_ip }}"
+      SERVERPORT: "{{ wireguard_vpn_port }}"
+      PEERS: "3"  # Number of peer configs to generate
+      PEERDNS: "{{ wireguard_dns_servers[0] }}"
+      INTERNAL_SUBNET: "10.13.13.0"
+    
+    # Network configuration
+    networks:
+      - wireguard
+
+networks:
+  wireguard:
+    driver: bridge 

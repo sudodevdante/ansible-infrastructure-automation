@@ -1,0 +1,82 @@
+- name: Check if configured users exist on the system
+  command: id "{{ item.user | default(default_user | default('deploy')) }}"
+  register: user_check
+  failed_when: user_check.rc != 0
+  changed_when: false
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0
+
+- name: Check if root rclone config exists
+  stat:
+    path: /root/.config/rclone/rclone.conf
+  register: root_rclone_config
+  when: sites is defined and sites|length > 0
+
+- name: Create rclone config directory for each user
+  file:
+    path: "/home/{{ item.user | default(default_user | default('deploy')) }}/.config/rclone"
+    state: directory
+    owner: "{{ item.user | default(default_user | default('deploy')) }}"
+    group: "{{ item.user | default(default_user | default('deploy')) }}"
+    mode: '0755'
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0 and root_rclone_config.stat.exists
+
+- name: Copy root rclone config to each user
+  copy:
+    src: /root/.config/rclone/rclone.conf
+    dest: "/home/{{ item.user | default(default_user | default('deploy')) }}/.config/rclone/rclone.conf"
+    owner: "{{ item.user | default(default_user | default('deploy')) }}"
+    group: "{{ item.user | default(default_user | default('deploy')) }}"
+    mode: '0600'
+    remote_src: yes
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0 and root_rclone_config.stat.exists
+
+- name: Warning if no root rclone config found
+  debug:
+    msg: |
+      ⚠️  WARNING: No root rclone configuration was found.
+      💡 Configure rclone as root first: sudo rclone config
+      📝 Create the remote referenced by your site configuration.
+  when: sites is defined and sites|length > 0 and not root_rclone_config.stat.exists
+
+- name: Ensure local backup directory exists
+  file:
+    path: "/home/{{ item.user | default(default_user | default('deploy')) }}/backups/{{ item.sitename }}"
+    state: directory
+    owner: "{{ item.user | default(default_user | default('deploy')) }}"
+    group: "{{ item.user | default(default_user | default('deploy')) }}"
+    mode: '0755'
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0
+
+- name: Deploy backup script for each site
+  template:
+    src: tar_and_rclone.sh.j2
+    dest: "/home/{{ item.user | default(default_user | default('deploy')) }}/backup_wp_tar_{{ item.sitename }}.sh"
+    mode: '0755'
+    owner: "{{ item.user | default(default_user | default('deploy')) }}"
+    group: "{{ item.user | default(default_user | default('deploy')) }}"
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0
+
+- name: Add daily cron job for each site
+  cron:
+    name: "Daily backup for {{ item.sitename }}"
+    user: "{{ item.user | default(default_user | default('deploy')) }}"
+    minute: "{{ backup_time.split()[0] }}"
+    hour: "{{ backup_time.split()[1] }}"
+    day: "{{ backup_time.split()[2] }}"
+    month: "{{ backup_time.split()[3] }}"
+    weekday: "{{ backup_time.split()[4] }}"
+    job: "/home/{{ item.user | default(default_user | default('deploy')) }}/backup_wp_tar_{{ item.sitename }}.sh"
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0
+
+- name: Run backup script immediately for each site
+  become: true
+  become_user: "{{ item.user | default(default_user | default('deploy')) }}"
+  shell: "/home/{{ item.user | default(default_user | default('deploy')) }}/backup_wp_tar_{{ item.sitename }}.sh"
+  loop: "{{ sites }}"
+  when: sites is defined and sites|length > 0

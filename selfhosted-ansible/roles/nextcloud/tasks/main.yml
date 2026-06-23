@@ -1,0 +1,47 @@
+---
+- name: Create NextCloud directory
+  file:
+    path: "{{ nextcloud_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create NextCloud subdirectories
+  file:
+    path: "{{ nextcloud_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - config
+    - data
+    - apps
+
+- name: Deploy NextCloud docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ nextcloud_path }}/docker-compose.yml"
+  notify: restart nextcloud
+
+- name: Start NextCloud service
+  community.docker.docker_compose_v2:
+    project_src: "{{ nextcloud_path }}"
+    state: present
+
+- name: Wait for NextCloud to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ nextcloud_http_port }}/status.php"
+    method: GET
+    status_code: 200
+  register: nextcloud_status
+  until: nextcloud_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display NextCloud access information
+  debug:
+    msg: |
+      NextCloud is now available at: http://{{ ansible_default_ipv4.address }}:{{ nextcloud_http_port }}
+      Admin username: {{ nextcloud_admin_user }}
+      Admin password: {{ nextcloud_admin_password }}
+      
+      Note: Please change the default admin password after first login! 

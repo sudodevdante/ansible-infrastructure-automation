@@ -1,0 +1,10 @@
+- name: Install Docker with Compose plugin
+  hosts: new
+  become: true
+  gather_facts: yes
+
+  vars:
+    docker_user: root  # Change this to the appropriate account when needed.
+
+  roles:
+    - docker_install

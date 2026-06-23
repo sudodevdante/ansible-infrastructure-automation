@@ -1,0 +1,12 @@
+---
+# Default variables for grafana role
+grafana_path: /opt/grafana
+grafana_image: grafana/grafana:latest
+grafana_container_name: grafana
+grafana_internal_port: 3000
+
+# Restart policy
+grafana_restart_policy: unless-stopped
+
+# Environment variables (customize as needed)
+grafana_env: {}

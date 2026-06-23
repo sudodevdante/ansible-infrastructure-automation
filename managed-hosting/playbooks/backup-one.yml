@@ -1,0 +1,29 @@
+- name: Define paths
+  set_fact:
+    wp_path: "/home/{{ client.user }}/web/{{ client.domain }}/public_html"
+    backup_path: "/home/{{ client.user }}/backups/{{ client.domain | regex_replace('[^a-zA-Z0-9]', '_') }}_{{ backup_timestamp }}"
+
+- name: Create backup directory
+  file:
+    path: "{{ backup_path }}"
+    state: directory
+    owner: "{{ client.user }}"
+    group: "{{ client.user }}"
+    mode: "0755"
+
+- name: Export database
+  command: "wp db export {{ backup_path }}/db.sql"
+  args:
+    chdir: "{{ wp_path }}"
+  become_user: "{{ client.user }}"
+
+- name: Archive wp-content
+  command: >
+    tar -czf {{ backup_path }}/wp-content.tar.gz wp-content
+  args:
+    chdir: "{{ wp_path }}"
+  become_user: "{{ client.user }}"
+
+- name: Show success
+  debug:
+    msg: "✅ Backup for {{ client.name }} stored at {{ backup_path }}"

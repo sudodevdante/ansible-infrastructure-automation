@@ -1,0 +1,51 @@
+services:
+  uptime-kuma:
+    image: "{{ uptime_kuma_image }}"
+    container_name: "{{ uptime_kuma_container_name }}"
+    restart: "{{ uptime_kuma_restart_policy }}"
+    ports:
+      - "{{ uptime_kuma_http_port }}:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    environment:
+      # Timezone configuration
+      TZ: "{{ uptime_kuma_timezone }}"
+      
+      # Security settings
+{% if uptime_kuma_disable_frame_sameorigin %}
+      UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN: "1"
+{% endif %}
+
+{% if uptime_kuma_base_url != "" %}
+      # Base URL for notifications
+      UPTIME_KUMA_BASE_URL: "{{ uptime_kuma_base_url }}"
+{% endif %}
+
+{% if uptime_kuma_extra_env | length > 0 %}
+      # Additional environment variables
+{% for key, value in uptime_kuma_extra_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    
+    networks:
+      - uptime-kuma
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "/app/extra/healthcheck.js"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 180s
+
+networks:
+  uptime-kuma:
+    driver: bridge
+
+volumes:
+  uptime_kuma_data: 

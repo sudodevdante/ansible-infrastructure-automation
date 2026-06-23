@@ -1,0 +1,6 @@
+---
+- name: restart grafana
+  community.docker.docker_compose_v2:
+    project_src: "{{ grafana_path }}"
+    state: present
+    recreate: always

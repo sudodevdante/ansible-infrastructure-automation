@@ -1,0 +1,71 @@
+#!/bin/bash
+
+set -e
+
+# Use the site-specific account or the default fallback.
+{% if item.user is defined %}
+USER="{{ item.user }}"
+{% else %}
+USER="{{ default_user | default('deploy') }}"
+{% endif %}
+DOMAIN="{{ item.domain }}"
+SITENAME="{{ item.sitename }}"
+# Use the site-specific rclone remote or the default fallback.
+{% if item.rclone_remote is defined %}
+REMOTE="{{ item.rclone_remote }}"
+{% else %}
+REMOTE="{{ default_rclone_remote | default('gdrive') }}"
+{% endif %}
+SRC="/home/$USER/web/$DOMAIN/public_html/wp-content"
+BACKUP_DIR="/home/$USER/backups/$SITENAME"
+DATE=$(date +"%Y-%m-%d_%H-%M")
+
+DB_EXPORT="$BACKUP_DIR/db_${SITENAME}_$DATE.sql"
+TAR_FILE="$BACKUP_DIR/wp-content_${SITENAME}_$DATE.tar.gz"
+# Use the custom remote path or the default path.
+{% if item.remote_path is defined %}
+REMOTE_DEST="{{ item.remote_path }}/"
+{% else %}
+REMOTE_DEST="wp-backups/$SITENAME/"
+{% endif %}
+
+echo "🚀 Starting backup for $SITENAME"
+echo "👤 User: $USER"
+echo "📁 Source: $SRC"
+echo "☁️  Remote: $REMOTE:$REMOTE_DEST"
+
+# Valideer dat rclone remote bestaat
+echo "🔍 Validating rclone remote..."
+if ! rclone listremotes | grep -q "^${REMOTE}:$"; then
+    echo "❌ ERROR: rclone remote '$REMOTE' was not found."
+    echo "💡 Configure it with: rclone config create $REMOTE <provider> ..."
+    echo "📋 Available remotes:"
+    rclone listremotes
+    exit 1
+fi
+
+# Valideer dat source directory bestaat
+if [ ! -d "$SRC" ]; then
+    echo "❌ ERROR: WordPress directory '$SRC' was not found."
+    echo "💡 Verify that the site is configured correctly for account '$USER'."
+    exit 1
+fi
+
+# Ensure that the backup directory exists.
+mkdir -p "$BACKUP_DIR"
+
+# Export the database through WP-CLI.
+echo "📊 Exporting database..."
+wp --path="/home/$USER/web/$DOMAIN/public_html" db export "$DB_EXPORT" --allow-root
+
+# Create a compressed archive of wp-content.
+echo "📦 Creating tar.gz archive..."
+tar -czf "$TAR_FILE" -C "$SRC" .
+
+# Upload both files through rclone.
+echo "☁️  Uploading database to cloud..."
+rclone copy "$DB_EXPORT" "$REMOTE:$REMOTE_DEST"
+echo "☁️  Uploading files to cloud..."
+rclone copy "$TAR_FILE" "$REMOTE:$REMOTE_DEST"
+
+echo "✅ Backup completed successfully for $SITENAME (user: $USER)"

@@ -1,0 +1,49 @@
+- name: Create traefik docker-compose directory
+  file:
+    path: /opt/traefik
+    state: directory
+
+- name: Create traefik docker-compose file
+  copy:
+    dest: /opt/traefik/docker-compose.yml
+    content: |
+      version: '3'
+
+      services:
+        traefik:
+          image: traefik:v3.0
+          container_name: traefik
+          restart: always
+          ports:
+            - "80:80"
+            - "443:443"
+          command:
+            - "--api.insecure=true"
+            - "--providers.docker=true"
+            - "--providers.docker.exposedbydefault=false"
+            - "--entrypoints.web.address=:80"
+            - "--entrypoints.websecure.address=:443"
+            - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+            - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+            - "--certificatesresolvers.letsencrypt.acme.email={{ letsencrypt_email }}"
+            - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+          volumes:
+            - "/var/run/docker.sock:/var/run/docker.sock:ro"
+            - "./letsencrypt:/letsencrypt"
+
+- name: Create traefik directory for certs
+  file:
+    path: /opt/traefik/letsencrypt
+    state: directory
+    mode: '0700'
+
+- name: Create empty acme.json
+  copy:
+    dest: /opt/traefik/letsencrypt/acme.json
+    content: ""
+    mode: '0600'
+
+- name: Start traefik
+  shell: docker compose up -d
+  args:
+    chdir: /opt/traefik

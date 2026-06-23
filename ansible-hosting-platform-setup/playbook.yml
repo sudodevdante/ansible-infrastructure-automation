@@ -1,0 +1,26 @@
+---
+- name: Hosting Platform Setup
+  hosts: vps
+  become: true
+  vars:
+    whmcs_domain: billing.example.com
+    php_version: "8.2"
+    db_root_pass: "{{ vault_db_root_pass }}"
+    db_whmcs_name: whmcs_db
+    db_whmcs_user: whmcs_user
+    db_whmcs_pass: "{{ vault_db_whmcs_pass }}"
+    whmcs_dl_url: "{{ vault_whmcs_download_url }}"
+    whmcs_license_key: "{{ vault_whmcs_license_key }}"
+    whmcs_admin_user: admin
+    whmcs_admin_pass: "{{ vault_whmcs_admin_pass }}"
+    whmcs_admin_email: admin@example.com
+    ssl_contact_email: admin@example.com
+  roles:
+    - common
+    - php
+    - mysql
+    - nginx
+    - ssl
+    - whmcs
+    - whmcs_modules
+

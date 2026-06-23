@@ -1,0 +1,29 @@
+---
+# Default variables for Uptime Kuma role
+uptime_kuma_path: /opt/uptime-kuma
+uptime_kuma_image: louislam/uptime-kuma:latest
+uptime_kuma_container_name: uptime-kuma
+
+# Network ports
+uptime_kuma_http_port: "{{ service_ports.uptime_kuma.web | default(3001) }}"
+
+# Data persistence
+uptime_kuma_data_dir: /app/data
+
+# Restart policy
+uptime_kuma_restart_policy: unless-stopped
+
+# Timezone configuration
+uptime_kuma_timezone: Europe/Amsterdam
+
+# Security settings
+uptime_kuma_disable_frame_sameorigin: false
+
+# Database settings (SQLite by default)
+uptime_kuma_db_path: /app/data/kuma.db
+
+# Notification settings
+uptime_kuma_base_url: ""
+
+# Additional environment variables
+uptime_kuma_extra_env: {} 

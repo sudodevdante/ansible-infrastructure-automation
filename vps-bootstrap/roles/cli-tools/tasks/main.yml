@@ -1,0 +1,35 @@
+---
+# Tasks for cli-tools
+- name: Update apt cache
+  apt:
+    update_cache: true
+
+- name: Install CLI tools
+  apt:
+    name:
+      - htop
+      - btop
+      - glances
+      - zoxide
+      - fzf
+      - ripgrep
+      - fd-find
+      - bat
+      - exa
+      - tree
+      - ncdu
+      - duf
+      - dust
+      - neofetch
+      - figlet
+      - lolcat
+      - git
+      - curl
+      - wget
+      - unzip
+      - zip
+      - tmux
+      - screen
+      - speedtest-cli
+      - iperf3
+    state: present

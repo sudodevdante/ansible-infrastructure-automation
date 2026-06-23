@@ -1,0 +1,2 @@
+apache_template_path: /usr/local/hestia/data/templates/web/apache2/php-fpm
+nginx_template_path: /usr/local/hestia/data/templates/web/nginx

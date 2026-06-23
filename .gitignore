@@ -1,0 +1,40 @@
+*.retry
+*.log
+.ansible/
+__pycache__/
+*.py[cod]
+
+# Local inventories; only examples belong in Git.
+**/inventory.ini
+**/hosts.ini
+
+# Secrets and credentials.
+.env
+.env.*
+!.env.example
+**/vault.yml
+**/vault.yaml
+**/secrets.yml
+**/secrets.yaml
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.p12
+*.pfx
+rclone.conf
+**/rclone.conf
+
+# Environment-specific client and host data.
+managed-hosting/group_vars/client_*.yml
+managed-hosting/host_vars/*.yml
+rclone-hestiacp-vps/inventory/host_vars/*.yml
+
+!**/*.example.ini
+!**/*.example.yml
+!**/*.example.yaml
+
+.DS_Store
+.idea/
+**/.vscode/settings.json
+**/status-dashboard.html

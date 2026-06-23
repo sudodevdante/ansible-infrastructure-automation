@@ -1,0 +1,15 @@
+- name: Create Nginx Proxy Manager directory
+  file:
+    path: /opt/nginx-proxy-manager
+    state: directory
+
+- name: Deploy docker-compose file
+  template:
+    src: nginx-proxy-manager.yml.j2
+    dest: /opt/nginx-proxy-manager/docker-compose.yml
+  notify: restart nginx-proxy-manager
+
+- name: Start Nginx Proxy Manager
+  community.docker.docker_compose_v2:
+    project_src: /opt/nginx-proxy-manager
+    state: present

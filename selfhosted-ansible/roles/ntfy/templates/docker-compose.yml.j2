@@ -1,0 +1,57 @@
+services:
+  ntfy:
+    image: "{{ ntfy_image }}"
+    container_name: "{{ ntfy_container_name }}"
+    restart: "{{ ntfy_restart_policy }}"
+    command: ["serve"]
+    expose:
+      - "80"
+    volumes:
+      - ntfy_data:/var/lib/ntfy
+      - "{{ ntfy_path }}/config/server.yml:/etc/ntfy/server.yml"
+    environment:
+      # Timezone configuration
+      TZ: "{{ ntfy_timezone }}"
+
+{% if ntfy_extra_env | length > 0 %}
+      # Additional environment variables
+{% for key, value in ntfy_extra_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    
+    # Traefik labels for SSL routing
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.ntfy.rule=Host(`ntfy.{{ domain_name }}`)"
+      - "traefik.http.routers.ntfy.entrypoints=websecure"
+      - "traefik.http.routers.ntfy.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ntfy.loadbalancer.server.port=80"
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.ntfy-http.rule=Host(`ntfy.{{ domain_name }}`)"
+      - "traefik.http.routers.ntfy-http.entrypoints=web"
+      - "traefik.http.routers.ntfy-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    
+    networks:
+      - traefik
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--tries=1", "--spider", "http://localhost:80/v1/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  traefik:
+    external: true
+
+volumes:
+  ntfy_data: 

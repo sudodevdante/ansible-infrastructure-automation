@@ -1,0 +1,19 @@
+---
+docker_users:
+  - deploy
+domain_name: "example.com"
+acme_email: "admin@example.com"
+service_ports:
+  nginx_proxy_manager: { http: 80, https: 443, admin: 8181 }
+  traefik: { http: 80, https: 443, dashboard: 8180 }
+  netdata: { web: 19999 }
+  wordpress: { web: 8082 }
+  nextcloud: { web: 8083 }
+  pihole: { web: 8084, dns: 5353, dhcp: 67 }
+  wireguard: { web: 8085, vpn: 51820 }
+  n8n: { web: 5678 }
+  portainer: { web: 9000 }
+  uptime_kuma: { web: 3001 }
+  heimdall: { web: 8090, https: 8443 }
+  ntfy: { web: 8087 }
+

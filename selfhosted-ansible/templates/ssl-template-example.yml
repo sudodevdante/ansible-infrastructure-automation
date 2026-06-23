@@ -1,0 +1,36 @@
+services:
+  your-service:
+    image: "your-image:latest"
+    container_name: "your-service"
+    restart: unless-stopped
+    
+    # Remove port mapping - use expose instead
+    expose:
+      - "80"  # or whatever internal port your service uses
+    
+    # Add these Traefik labels for automatic SSL
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.your-service.rule=Host(`your-service.{{ domain_name }}`)"
+      - "traefik.http.routers.your-service.entrypoints=websecure"
+      - "traefik.http.routers.your-service.tls.certresolver=letsencrypt"
+      - "traefik.http.services.your-service.loadbalancer.server.port=80"
+      
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.your-service-http.rule=Host(`your-service.{{ domain_name }}`)"
+      - "traefik.http.routers.your-service-http.entrypoints=web"
+      - "traefik.http.routers.your-service-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    
+    networks:
+      - traefik          # Connect to external Traefik network
+      - your-service     # Internal network for database etc.
+
+networks:
+  traefik:
+    external: true       # Use existing Traefik network
+  your-service:
+    driver: bridge       # Internal network for this service
+
+volumes:
+  your-service-data: 

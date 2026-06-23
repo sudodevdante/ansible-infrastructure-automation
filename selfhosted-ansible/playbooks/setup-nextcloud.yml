@@ -1,0 +1,6 @@
+- name: Setup NextCloud
+  hosts: servers
+  become: true
+  roles:
+    - docker
+    - nextcloud 

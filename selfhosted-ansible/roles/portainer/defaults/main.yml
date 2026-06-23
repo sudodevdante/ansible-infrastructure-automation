@@ -1,0 +1,16 @@
+---
+portainer_path: /opt/portainer
+portainer_image: portainer/portainer-ce:latest
+portainer_container_name: portainer
+portainer_http_port: "{{ service_ports.portainer.web | default(9000) }}"
+portainer_admin_password: "{{ vault_portainer_admin_password }}"
+portainer_hide_labels: []
+portainer_host: ""
+portainer_enable_edge_compute: false
+portainer_ssl_enabled: false
+portainer_ssl_cert_path: ""
+portainer_ssl_key_path: ""
+portainer_data_dir: /data
+portainer_restart_policy: unless-stopped
+portainer_extra_env: {}
+

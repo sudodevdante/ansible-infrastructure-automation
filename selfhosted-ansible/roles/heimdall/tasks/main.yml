@@ -1,0 +1,66 @@
+---
+- name: Create Heimdall directory
+  file:
+    path: "{{ heimdall_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Heimdall subdirectories
+  file:
+    path: "{{ heimdall_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+    owner: "{{ heimdall_puid }}"
+    group: "{{ heimdall_pgid }}"
+  loop:
+    - config
+
+- name: Deploy Heimdall docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ heimdall_path }}/docker-compose.yml"
+  notify: restart heimdall
+
+- name: Start Heimdall service
+  community.docker.docker_compose_v2:
+    project_src: "{{ heimdall_path }}"
+    state: present
+
+- name: Wait for Heimdall to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ heimdall_http_port }}"
+    method: GET
+    status_code: 200
+  register: heimdall_status
+  until: heimdall_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display Heimdall access information
+  debug:
+    msg: |
+      Heimdall is now available at: http://{{ ansible_default_ipv4.address }}:{{ heimdall_http_port }}
+      
+      🎯 Heimdall Dashboard Setup:
+      1. Navigate to the URL above
+      2. Click the settings button (⚙️) in the top-right
+      3. Start adding your applications!
+      
+      📱 Quick Add Applications (Ready for your dashboard):
+      • n8n Workflow: http://{{ ansible_default_ipv4.address }}:5678
+      • Portainer: http://{{ ansible_default_ipv4.address }}:9000  
+      • Uptime Kuma: http://{{ ansible_default_ipv4.address }}:3001
+      • Pi-hole: http://{{ ansible_default_ipv4.address }}:8084
+      • NextCloud: http://{{ ansible_default_ipv4.address }}:8083
+      • WordPress: http://{{ ansible_default_ipv4.address }}:8082
+      • And all your other services!
+      
+      ✨ Features:
+      - Beautiful icons and search functionality
+      - Weather widget and RSS feeds
+      - Custom backgrounds and themes
+      - Live status indicators
+      - Mobile-responsive design
+      
+      💡 Tip: Set this as your browser homepage for quick access to all services! 

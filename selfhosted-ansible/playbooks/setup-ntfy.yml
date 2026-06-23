@@ -1,0 +1,86 @@
+---
+- name: Deploy ntfy push notification server
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - ntfy
+
+  post_tasks:
+    - name: Show ntfy service information
+      debug:
+        msg: |
+          ================================================================
+          📲 ntfy Push Notification Server Successfully Deployed!
+          ================================================================
+          
+          🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ service_ports.ntfy.web | default(8087) }}
+          
+          🚀 Quick Start Guide:
+          
+          📱 Test Notification (run this command):
+          curl -d "Hello from your ntfy server!" http://{{ ansible_default_ipv4.address }}:{{ service_ports.ntfy.web | default(8087) }}/test
+          
+          📲 Mobile App Setup:
+          1. Install "ntfy" app on your phone (iOS/Android)
+          2. Add server: http://{{ ansible_default_ipv4.address }}:{{ service_ports.ntfy.web | default(8087) }}
+          3. Subscribe to topics like: alerts, notifications, test
+          4. Receive instant push notifications!
+          
+          🔗 Integration Examples:
+          
+          📊 Uptime Kuma Integration:
+          • Go to Uptime Kuma → Settings → Notifications
+          • Add "Webhook" notification
+          • URL: http://{{ ansible_default_ipv4.address }}:{{ service_ports.ntfy.web | default(8087) }}/alerts
+          • Method: POST, Content Type: text/plain
+          
+          🔄 n8n Integration:
+          • Use HTTP Request node
+          • URL: http://{{ ansible_default_ipv4.address }}:{{ service_ports.ntfy.web | default(8087) }}/notifications
+          • Method: POST, Body: Your message
+          
+          🐳 Docker/Script Integration:
+          # Send notification from script
+          curl -d "Backup completed!" \\
+               -H "Title: Server Alert" \\
+               -H "Priority: high" \\
+               http://{{ ansible_default_ipv4.address }}:{{ service_ports.ntfy.web | default(8087) }}/alerts
+          
+          ✨ Advanced Features:
+          • 📎 File attachments
+          • ⏰ Scheduled notifications  
+          • 🎯 Priority levels (1-5)
+          • 🏷️ Custom titles and tags
+          • 📧 Email notifications bridge
+          • 🔒 Authentication (optional)
+          • 🌍 Custom icons and actions
+          
+          📚 Common Topic Suggestions:
+          • alerts - System alerts and warnings
+          • backups - Backup completion notifications  
+          • monitoring - Uptime/health checks
+          • deployments - CI/CD pipeline results
+          • security - Security-related notifications
+          • personal - Personal reminders/messages
+          
+          🛠️ Management Commands:
+          • View logs: docker-compose -f {{ ntfy_path | default('/opt/ntfy') }}/docker-compose.yml logs -f
+          • Restart: docker-compose -f {{ ntfy_path | default('/opt/ntfy') }}/docker-compose.yml restart
+          • Stop: docker-compose -f {{ ntfy_path | default('/opt/ntfy') }}/docker-compose.yml down
+          
+          🔐 Security Notes:
+          • No authentication enabled by default (public topics)
+          • Consider enabling auth for production use
+          • Topics are public unless authentication is configured
+          • Configure firewall rules appropriately
+          
+          🎯 Pro Tips:
+          • Use descriptive topic names
+          • Set priority levels for different alert types
+          • Integrate with all your monitoring tools
+          • Use ntfy as your central notification hub
+          
+          ================================================================ 

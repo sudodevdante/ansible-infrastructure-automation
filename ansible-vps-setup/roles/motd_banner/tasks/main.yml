@@ -1,0 +1,28 @@
+- name: Disable static /etc/motd if present
+  file:
+    path: /etc/motd
+    state: absent
+
+- name: Deploy custom MOTD script
+  template:
+    src: 99-custom-motd.j2
+    dest: /etc/update-motd.d/99-custom-motd
+    mode: '0755'
+    owner: root
+    group: root
+
+- name: Ensure PAM MOTD is enabled
+  lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: '^#?PrintMotd'
+    line: 'PrintMotd yes'
+
+- name: Remove executable bit from other motd scripts (optional)
+  file:
+    path: "/etc/update-motd.d/{{ item }}"
+    mode: '0644'
+  with_items:
+    - 00-header
+    - 10-help-text
+    - 50-motd-news
+  ignore_errors: yes

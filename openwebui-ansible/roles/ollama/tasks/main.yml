@@ -1,0 +1,18 @@
+- name: Check if Ollama container exists
+  shell: docker ps -a --format '{{ "{{.Names}}" }}' | grep -w ollama
+  register: ollama_container
+  ignore_errors: true
+
+- name: Remove existing Ollama container if it exists
+  shell: docker rm -f ollama
+  when: ollama_container.rc == 0
+
+- name: Run Ollama container
+  shell: |
+    docker run -d \
+      --name ollama \
+      --restart always \
+      --pull=always \
+      -p 11434:11434 \
+      -v ollama:/root/.ollama \
+      ollama/ollama

@@ -1,0 +1,82 @@
+---
+- name: Create ntfy directory
+  file:
+    path: "{{ ntfy_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Traefik external network
+  community.docker.docker_network:
+    name: traefik
+    driver: bridge
+
+- name: Create ntfy subdirectories
+  file:
+    path: "{{ ntfy_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - data
+    - config
+
+- name: Create ntfy configuration file
+  template:
+    src: server.yml.j2
+    dest: "{{ ntfy_path }}/config/server.yml"
+    mode: '0644'
+  notify: restart ntfy
+
+- name: Deploy ntfy docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ ntfy_path }}/docker-compose.yml"
+  notify: restart ntfy
+
+- name: Start ntfy service
+  community.docker.docker_compose_v2:
+    project_src: "{{ ntfy_path }}"
+    state: present
+
+- name: Wait for ntfy to be ready via Traefik
+  uri:
+    url: "https://ntfy.{{ domain_name }}"
+    method: GET
+    status_code: 200
+    validate_certs: false
+  register: ntfy_status
+  until: ntfy_status.status == 200
+  retries: 15
+  delay: 10
+  ignore_errors: true
+
+- name: Display ntfy access information
+  debug:
+    msg: |
+      ntfy is now available at: http://{{ ansible_default_ipv4.address }}:{{ ntfy_http_port }}
+      
+      🎯 ntfy Push Notification Server Setup:
+      1. Navigate to the URL above
+      2. Subscribe to topics or send notifications!
+      3. Integrate with your other services
+      
+      📱 Quick Test (send notification):
+      curl -d "Hello from your server!" {{ ansible_default_ipv4.address }}:{{ ntfy_http_port }}/test
+      
+      🔗 Integration Examples:
+      • Uptime Kuma: Use webhook URL http://{{ ansible_default_ipv4.address }}:{{ ntfy_http_port }}/alerts
+      • n8n: HTTP node to http://{{ ansible_default_ipv4.address }}:{{ ntfy_http_port }}/notifications  
+      • Scripts: curl -d "Message" http://{{ ansible_default_ipv4.address }}:{{ ntfy_http_port }}/topic
+      
+      📲 Mobile Apps:
+      • Install ntfy app on iOS/Android
+      • Subscribe to topics like: {{ ansible_default_ipv4.address }}:{{ ntfy_http_port }}/alerts
+      • Get instant push notifications!
+      
+      ✨ Features:
+      - Simple HTTP POST to send notifications
+      - Subscribe to topics with mobile apps
+      - Attachments, scheduling, authentication
+      - Email integration and webhooks
+      - No account required for basic usage
+      
+      Note: No authentication enabled by default - configure if needed! 

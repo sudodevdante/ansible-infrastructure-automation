@@ -1,0 +1,14 @@
+---
+- name: Create Docker network for Traefik
+  shell: docker network create web || true
+
+- name: Deploy Traefik
+  shell: |
+    docker run -d --name traefik \
+      --restart always \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      -v $PWD/traefik.yml:/etc/traefik/traefik.yml \
+      -p 80:80 -p 443:443 \
+      --network web \
+      traefik:v2.10
+

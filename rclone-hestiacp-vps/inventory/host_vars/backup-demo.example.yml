@@ -1,0 +1,11 @@
+---
+default_user: "deploy"
+default_rclone_remote: "backup-remote"
+backup_time: "30 1 * * *"
+sites:
+  - sitename: "demo-site"
+    domain: "demo.example.com"
+    user: "demo"
+    rclone_remote: "backup-remote"
+    remote_path: "wordpress-backups/demo-site"
+

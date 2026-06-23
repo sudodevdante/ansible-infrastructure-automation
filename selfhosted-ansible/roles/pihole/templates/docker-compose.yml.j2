@@ -1,0 +1,90 @@
+services:
+  pihole:
+    container_name: "{{ pihole_container_name }}"
+    image: "{{ pihole_image }}"
+    restart: unless-stopped
+    
+    # Network configuration
+    ports:
+      - "{{ pihole_dns_port }}:53/tcp"    # DNS TCP
+      - "{{ pihole_dns_port }}:53/udp"    # DNS UDP
+      - "{{ pihole_web_port }}:80/tcp"    # Web interface
+{% if pihole_dhcp_active %}
+      - "{{ pihole_dhcp_port }}:67/udp"   # DHCP (if enabled)
+{% endif %}
+    
+    # Environment variables
+    environment:
+      # Timezone
+      TZ: "{{ pihole_timezone }}"
+      
+      # Web interface password
+      WEBPASSWORD: "{{ pihole_webpassword }}"
+      
+      # DNS Configuration
+      PIHOLE_DNS_: "{{ pihole_dns1 }};{{ pihole_dns2 }}"
+      
+      # Interface settings
+      INTERFACE: "{{ pihole_interface }}"
+      DNSMASQ_LISTENING: "{{ pihole_dnsmasq_listening }}"
+      
+      # IPv6 support
+      IPv6: "{{ 'true' if pihole_ipv6 else 'false' }}"
+      
+      # Query logging
+      QUERY_LOGGING: "{{ 'true' if pihole_query_logging else 'false' }}"
+      
+      # Web server and interface
+      INSTALL_WEB_SERVER: "{{ 'true' if pihole_install_web_server else 'false' }}"
+      INSTALL_WEB_INTERFACE: "{{ 'true' if pihole_install_web_interface else 'false' }}"
+      
+      # DHCP settings
+{% if pihole_dhcp_active %}
+      DHCP_ACTIVE: "true"
+      DHCP_START: "{{ pihole_dhcp_start }}"
+      DHCP_END: "{{ pihole_dhcp_end }}"
+      DHCP_ROUTER: "{{ pihole_dhcp_router }}"
+{% else %}
+      DHCP_ACTIVE: "false"
+{% endif %}
+      
+      # Performance settings
+      DNSMASQ_USER: "pihole"
+      CACHE_SIZE: "{{ pihole_cache_size }}"
+      
+      # Blocking behavior
+      BLOCKING_MODE: "{{ pihole_blocking_mode }}"
+      
+      # Privacy settings
+      PRIVACY_LEVEL: "{{ pihole_privacy_level }}"
+      
+      # Additional settings
+      TEMPERATUREUNIT: "c"
+      WEBUIBOXEDLAYOUT: "boxed"
+      
+      # ServerIP - let Pi-hole auto-detect
+      ServerIP: "{{ ansible_default_ipv4.address }}"
+    
+    # Volume mounts
+    volumes:
+      - "{{ pihole_path }}/etc-pihole:/etc/pihole"
+      - "{{ pihole_path }}/etc-dnsmasq.d:/etc/dnsmasq.d"
+    
+    # DNS settings for the container itself
+    dns:
+      - 127.0.0.1
+      - "{{ pihole_dns_fallback1 }}"
+    
+    # Capabilities (required for DHCP if enabled)
+{% if pihole_dhcp_active %}
+    cap_add:
+      - NET_ADMIN
+{% endif %}
+    
+    # Networks
+    networks:
+      - pihole
+
+networks:
+  pihole:
+    driver: bridge 

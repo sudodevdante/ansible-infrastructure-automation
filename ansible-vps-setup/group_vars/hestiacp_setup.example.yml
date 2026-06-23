@@ -1,0 +1,8 @@
+---
+hestia_hostname: "panel.example.com"
+hestia_email: "admin@example.com"
+hestia_password: "{{ vault_hestia_password }}"
+hestia_admin_user: "admin"
+hestia_force_https: true
+hestia_backup_enabled: true
+

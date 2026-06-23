@@ -1,0 +1,63 @@
+---
+- name: Deploy Uptime Kuma uptime monitoring platform
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - uptime-kuma
+
+  post_tasks:
+    - name: Show Uptime Kuma service information
+      debug:
+        msg: |
+          ================================================================
+          📊 Uptime Kuma Monitoring Platform Successfully Deployed!
+          ================================================================
+          
+          🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ service_ports.uptime_kuma.web | default(3001) }}
+          
+          🚀 First Time Setup:
+          1. Open the URL above in your browser
+          2. Create your admin username and password
+          3. Start adding monitors for your services!
+          
+          📈 Services to Monitor (Ready to add):
+          • n8n Workflow: http://{{ ansible_default_ipv4.address }}:5678
+          • Portainer: http://{{ ansible_default_ipv4.address }}:9000
+          • Pi-hole: http://{{ ansible_default_ipv4.address }}:8084
+          • NextCloud: http://{{ ansible_default_ipv4.address }}:8083
+          • WordPress: http://{{ ansible_default_ipv4.address }}:8082
+          • Netdata: http://{{ ansible_default_ipv4.address }}:19999
+          • Traefik: http://{{ ansible_default_ipv4.address }}:8180
+          • Nginx Proxy Manager: http://{{ ansible_default_ipv4.address }}:8181
+          • WireGuard: http://{{ ansible_default_ipv4.address }}:8085
+          
+          🔔 Monitor Types Available:
+          • 🌐 HTTP/HTTPS monitoring (response time, status codes)
+          • 🔌 TCP Port monitoring (database connections, SSH)
+          • 📡 Ping monitoring (server connectivity)
+          • 🌍 DNS monitoring (domain resolution)
+          • 📊 Docker container health checks
+          • 📧 Email server monitoring (SMTP/IMAP/POP3)
+          • 🔗 Keyword monitoring (check page content)
+          
+          📢 Notification Options:
+          • Email, Slack, Discord, Telegram
+          • Webhooks, Microsoft Teams
+          • Push notifications, SMS
+          • Integration with 90+ services
+          
+          🛠️ Management Commands:
+          • View logs: docker-compose -f {{ uptime_kuma_path | default('/opt/uptime-kuma') }}/docker-compose.yml logs -f
+          • Restart: docker-compose -f {{ uptime_kuma_path | default('/opt/uptime-kuma') }}/docker-compose.yml restart
+          • Stop: docker-compose -f {{ uptime_kuma_path | default('/opt/uptime-kuma') }}/docker-compose.yml down
+          
+          🔐 Security Notes:
+          • First user to access becomes the admin
+          • Set up notifications to stay informed of outages
+          • Monitor critical services with appropriate intervals
+          • Consider setting up status pages for transparency
+          
+          ================================================================ 

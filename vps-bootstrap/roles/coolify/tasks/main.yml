@@ -1,0 +1,10 @@
+---
+- name: Deploy Coolify with Docker
+  shell: |
+    docker volume create coolify-data
+    docker run -d --name coolify \
+      --restart always \
+      -v coolify-data:/app/data \
+      -p 3000:3000 \
+      coollabsio/coolify
+

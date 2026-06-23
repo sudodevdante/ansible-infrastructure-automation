@@ -1,0 +1,35 @@
+---
+wireguard_path: /opt/wireguard
+wireguard_image: linuxserver/wireguard:latest
+wireguard_container_name: wireguard
+wireguard_web_port: "{{ service_ports.wireguard.web | default(8085) }}"
+wireguard_vpn_port: "{{ service_ports.wireguard.vpn | default(51820) }}"
+wireguard_server_ip: "10.8.0.1"
+wireguard_subnet: "10.8.0.0/24"
+wireguard_address_range: "10.8.0.0"
+wireguard_external_ip: "{{ ansible_default_ipv4.address }}"
+wireguard_admin_password: "{{ vault_wireguard_admin_password }}"
+wireguard_password_hash: "{{ wireguard_admin_password | password_hash('bcrypt') }}"
+wireguard_web_title: "WireGuard VPN Server"
+wireguard_dns_servers:
+  - "{{ ansible_default_ipv4.address }}"
+  - "1.1.1.1"
+wireguard_default_allowed_ips: "0.0.0.0/0, ::/0"
+wireguard_split_tunnel_ips: "{{ ansible_default_ipv4.address }}/32, 10.8.0.0/24"
+wireguard_persistent_keepalive: 25
+wireguard_mtu: 1420
+wireguard_max_clients: 50
+wireguard_default_clients:
+  - { name: "laptop", description: "Laptop/Desktop" }
+  - { name: "phone", description: "Mobile Phone" }
+  - { name: "tablet", description: "Tablet" }
+wireguard_enable_logs: true
+wireguard_log_level: info
+wireguard_interface: wg0
+wireguard_timezone: "Europe/Amsterdam"
+wireguard_secure_headers: true
+wireguard_rate_limiting: true
+wireguard_ui_traffic_stats: true
+wireguard_ui_enable_qr_code: true
+wireguard_ui_show_peer_ips: true
+

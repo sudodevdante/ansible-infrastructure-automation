@@ -1,0 +1,116 @@
+---
+- name: Create WireGuard directory
+  file:
+    path: "{{ wireguard_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create WireGuard subdirectories
+  file:
+    path: "{{ wireguard_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - config
+    - data
+
+- name: Install Python bcrypt module
+  pip:
+    name: bcrypt
+    executable: pip3
+    state: present
+
+- name: Generate bcrypt hash for admin password
+  shell: python3 -c "import bcrypt; print(bcrypt.hashpw(b'{{ wireguard_admin_password }}', bcrypt.gensalt()).decode())"
+  register: wireguard_generated_hash
+  changed_when: false
+
+- name: Set password hash variable
+  set_fact:
+    wireguard_password_hash: "{{ wireguard_generated_hash.stdout }}"
+
+- name: Deploy WireGuard docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ wireguard_path }}/docker-compose.yml"
+  notify: restart wireguard
+
+- name: Start WireGuard service
+  community.docker.docker_compose_v2:
+    project_src: "{{ wireguard_path }}"
+    state: present
+
+- name: Wait for WireGuard web interface to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ wireguard_web_port }}"
+    method: GET
+    status_code: 200
+  register: wireguard_status
+  until: wireguard_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display WireGuard access information
+  debug:
+    msg: |
+      WireGuard VPN Server is now available!
+      
+      🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ wireguard_web_port }}
+      🔐 Admin Password: {{ wireguard_admin_password }}
+      
+      🔧 VPN Server Details:
+      - Server IP: {{ wireguard_external_ip }}:{{ wireguard_vpn_port }}
+      - VPN Subnet: {{ wireguard_subnet }}
+      - DNS Servers: {{ wireguard_dns_servers | join(', ') }}
+      
+      📱 Client Setup:
+      1. Access web interface to create clients
+      2. Download .conf files or scan QR codes
+      3. Import in WireGuard app (iOS/Android/Windows/macOS/Linux)
+      
+      ⚠️  Important: 
+      - Change the admin password after first login!
+      - Configure firewall to allow port {{ wireguard_vpn_port }}/udp
+      - Clients will use Pi-hole DNS for ad blocking
+
+- name: Display WireGuard client setup instructions
+  debug:
+    msg: |
+      🔧 WireGuard Client Setup Guide:
+      
+      📱 Mobile (iOS/Android):
+      1. Install WireGuard app from App Store/Play Store
+      2. Open web interface: http://{{ wireguard_external_ip }}:{{ wireguard_web_port }}
+      3. Create new client → Scan QR code with app
+      
+      💻 Desktop (Windows/macOS/Linux):
+      1. Install WireGuard client from wireguard.com
+      2. Create client in web interface
+      3. Download .conf file
+      4. Import tunnel configuration
+      
+      🌐 Router Configuration (Advanced):
+      - Allow UDP port {{ wireguard_vpn_port }} through firewall
+      - Port forward {{ wireguard_vpn_port }}/udp to {{ ansible_default_ipv4.address }}
+      
+      🛡️ Security Features:
+      - All traffic encrypted with modern cryptography
+      - DNS queries protected via Pi-hole (if configured)
+      - Split tunneling support available
+      - Automatic key generation and rotation
+
+- name: Display firewall configuration reminder
+  debug:
+    msg: |
+      🔥 Firewall Configuration Required:
+      
+      On your server, run:
+      sudo ufw allow {{ wireguard_vpn_port }}/udp
+      
+      On your router:
+      - Port forward {{ wireguard_vpn_port }}/udp → {{ ansible_default_ipv4.address }}:{{ wireguard_vpn_port }}
+      
+      Test connectivity:
+      - Internal: http://{{ ansible_default_ipv4.address }}:{{ wireguard_web_port }}
+      - External: http://YOUR_EXTERNAL_IP:{{ wireguard_web_port }} (after port forwarding) 

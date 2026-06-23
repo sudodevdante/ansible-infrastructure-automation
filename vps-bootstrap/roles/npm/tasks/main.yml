@@ -1,0 +1,12 @@
+---
+- name: Create Docker volume for NPM
+  shell: docker volume create npm-data
+
+- name: Deploy Nginx Proxy Manager
+  shell: |
+    docker run -d --name nginx-proxy-manager \
+      --restart always \
+      -p 80:80 -p 81:81 -p 443:443 \
+      -v npm-data:/data \
+      jc21/nginx-proxy-manager:latest
+

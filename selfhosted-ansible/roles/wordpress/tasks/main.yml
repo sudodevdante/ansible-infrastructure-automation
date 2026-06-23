@@ -1,0 +1,17 @@
+---
+- name: Create WordPress directory
+  file:
+    path: "{{ wordpress_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy WordPress docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ wordpress_path }}/docker-compose.yml"
+  notify: restart wordpress
+
+- name: Start WordPress service
+  community.docker.docker_compose_v2:
+    project_src: "{{ wordpress_path }}"
+    state: present

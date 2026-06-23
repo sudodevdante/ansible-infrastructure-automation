@@ -1,0 +1,6 @@
+- name: Setup Traefik
+  hosts: new
+  become: true
+  roles:
+    - docker
+    - traefik

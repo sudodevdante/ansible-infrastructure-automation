@@ -1,0 +1,17 @@
+---
+- name: Create Netdata directory
+  file:
+    path: "{{ netdata_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Deploy Netdata docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ netdata_path }}/docker-compose.yml"
+  notify: restart netdata
+
+- name: Start Netdata service
+  community.docker.docker_compose_v2:
+    project_src: "{{ netdata_path }}"
+    state: present

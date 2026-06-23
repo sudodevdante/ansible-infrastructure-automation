@@ -1,0 +1,89 @@
+---
+- name: Create Pi-hole directory
+  file:
+    path: "{{ pihole_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Pi-hole subdirectories
+  file:
+    path: "{{ pihole_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - etc-pihole
+    - etc-dnsmasq.d
+
+- name: Deploy Pi-hole docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ pihole_path }}/docker-compose.yml"
+  notify: restart pihole
+
+- name: Create custom DNS records file
+  template:
+    src: custom.list.j2
+    dest: "{{ pihole_path }}/etc-pihole/custom.list"
+  when: pihole_custom_dns_records | length > 0
+  notify: restart pihole
+
+- name: Create additional blocklists file
+  template:
+    src: adlists.list.j2
+    dest: "{{ pihole_path }}/etc-pihole/adlists.list"
+  when: pihole_additional_blocklists | length > 0
+  notify: restart pihole
+
+- name: Start Pi-hole service
+  community.docker.docker_compose_v2:
+    project_src: "{{ pihole_path }}"
+    state: present
+
+- name: Wait for Pi-hole web interface to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ pihole_web_port }}/admin"
+    method: GET
+    status_code: 200
+  register: pihole_status
+  until: pihole_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display Pi-hole access information
+  debug:
+    msg: |
+      Pi-hole is now available at:
+      
+      🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ pihole_web_port }}/admin
+      🔐 Admin Password: {{ pihole_admin_password }}
+      
+      🔧 DNS Server: {{ ansible_default_ipv4.address }}:{{ pihole_dns_port }}
+      
+      📋 Usage Instructions:
+      1. Configure your router to use {{ ansible_default_ipv4.address }}:{{ pihole_dns_port }} as DNS
+      2. Or configure individual devices to use this DNS server
+      3. Access admin panel to view statistics and configure blocklists
+      
+      ⚠️  Important: Change the admin password after first login!
+
+- name: Display DNS configuration instructions
+  debug:
+    msg: |
+      🔧 DNS Configuration Options:
+      
+      Option 1 - Router Level (Recommended):
+      - Log into your router's admin panel
+      - Set Primary DNS: {{ ansible_default_ipv4.address }}:{{ pihole_dns_port }}
+      - Set Secondary DNS: {{ pihole_dns_fallback1 }}
+      - This will protect all devices on your network
+      
+      Option 2 - Individual Devices:
+      - Windows: Network Settings → Change adapter options → Properties → IPv4 → DNS
+      - macOS: System Preferences → Network → Advanced → DNS
+      - Linux: /etc/resolv.conf or NetworkManager
+      - Set DNS to: {{ ansible_default_ipv4.address }}:{{ pihole_dns_port }}
+      
+      Option 3 - Test First:
+      - nslookup google.com {{ ansible_default_ipv4.address }}
+      - dig @{{ ansible_default_ipv4.address }} google.com 

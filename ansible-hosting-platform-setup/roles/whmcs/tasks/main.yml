@@ -1,0 +1,15 @@
+- name: Download WHMCS zip
+  get_url:
+    url: "{{ whmcs_dl_url }}"
+    dest: /tmp/whmcs.zip
+
+- name: Unpack WHMCS
+  unarchive:
+    src: /tmp/whmcs.zip
+    dest: /var/www/{{ whmcs_domain }}
+    remote_src: yes
+
+- name: Configure WHMCS configuration.php
+  template:
+    src: configuration.php.j2
+    dest: /var/www/{{ whmcs_domain }}/configuration.php

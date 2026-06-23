@@ -1,0 +1,6 @@
+- name: Setup WordPress
+  hosts: servers
+  become: true
+  roles:
+    - docker
+    - wordpress

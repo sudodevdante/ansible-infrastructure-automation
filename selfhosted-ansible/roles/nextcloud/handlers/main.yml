@@ -1,0 +1,6 @@
+---
+- name: restart nextcloud
+  community.docker.docker_compose_v2:
+    project_src: "{{ nextcloud_path }}"
+    state: present
+    recreate: always 

@@ -1,0 +1,6 @@
+---
+domain: "customer.example.com"
+user: "customer_demo"
+wp_title: "Demo website"
+wp_admin: "admin@example.com"
+

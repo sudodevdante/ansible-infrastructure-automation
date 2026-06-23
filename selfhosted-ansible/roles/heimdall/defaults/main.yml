@@ -1,0 +1,25 @@
+---
+# Default variables for Heimdall role
+heimdall_path: /opt/heimdall
+heimdall_image: lscr.io/linuxserver/heimdall:latest
+heimdall_container_name: heimdall
+
+# Network ports
+heimdall_http_port: "{{ service_ports.heimdall.web | default(8090) }}"
+heimdall_https_port: "{{ service_ports.heimdall.https | default(8443) }}"
+
+# User and group IDs
+heimdall_puid: 1000
+heimdall_pgid: 1000
+
+# Timezone configuration
+heimdall_timezone: Europe/Amsterdam
+
+# Data persistence
+heimdall_config_dir: /config
+
+# Restart policy
+heimdall_restart_policy: unless-stopped
+
+# Additional environment variables
+heimdall_extra_env: {} 

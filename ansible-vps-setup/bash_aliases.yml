@@ -1,0 +1,6 @@
+- name: Set up bash aliases
+  hosts: new
+  become: true
+  gather_facts: yes
+  roles:
+    - bash_aliases

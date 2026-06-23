@@ -1,0 +1,28 @@
+---
+nextcloud_path: /opt/nextcloud
+nextcloud_image: nextcloud:latest
+nextcloud_container_name: nextcloud
+nextcloud_db_image: postgres:15
+nextcloud_db_container_name: nextcloud_db
+nextcloud_db_name: nextcloud
+nextcloud_db_user: nextcloud
+nextcloud_db_password: "{{ vault_nextcloud_db_password }}"
+nextcloud_db_root_password: "{{ vault_nextcloud_db_root_password }}"
+nextcloud_redis_image: redis:7-alpine
+nextcloud_redis_container_name: nextcloud_redis
+nextcloud_http_port: "{{ service_ports.nextcloud.web | default(8083) }}"
+nextcloud_admin_user: admin
+nextcloud_admin_password: "{{ vault_nextcloud_admin_password }}"
+nextcloud_trusted_domains:
+  - localhost
+  - "{{ ansible_default_ipv4.address | default('127.0.0.1') }}"
+nextcloud_data_dir: /var/www/html/data
+nextcloud_upload_max_filesize: 16G
+nextcloud_post_max_size: 16G
+nextcloud_memory_limit: 512M
+nextcloud_enable_redis: true
+nextcloud_enable_opcache: true
+nextcloud_overwrite_protocol: http
+nextcloud_overwrite_host: ""
+nextcloud_overwrite_webroot: ""
+

@@ -1,0 +1,19 @@
+---
+- name: Configure standard VPS setup
+  hosts: vps
+  become: true
+  roles:
+    - common
+    - fail2ban
+    - wpcli
+    - zsh
+
+- name: Configure VPS with HestiaCP
+  hosts: hestiacp_setup
+  become: true
+  roles:
+    - common
+    - fail2ban
+    - wpcli
+    - zsh
+    - hestiacp

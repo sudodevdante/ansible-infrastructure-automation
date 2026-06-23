@@ -1,0 +1,29 @@
+---
+galaxy_info:
+  author: "Selfhosted Ansible Setup"
+  description: "Deploy Heimdall application dashboard"
+  license: MIT
+  min_ansible_version: "2.9"
+  
+  platforms:
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+
+  galaxy_tags:
+    - heimdall
+    - dashboard
+    - application
+    - docker
+    - selfhosted
+    - web-ui
+    - homepage
+    - links
+
+dependencies:
+  - role: docker 

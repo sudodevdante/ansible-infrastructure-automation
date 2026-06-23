@@ -1,0 +1,38 @@
+services:
+  heimdall:
+    image: "{{ heimdall_image }}"
+    container_name: "{{ heimdall_container_name }}"
+    restart: "{{ heimdall_restart_policy }}"
+    ports:
+      - "{{ heimdall_http_port }}:80"
+      - "{{ heimdall_https_port }}:443"
+    volumes:
+      - heimdall_config:/config
+    environment:
+      # User and Group IDs
+      PUID: "{{ heimdall_puid }}"
+      PGID: "{{ heimdall_pgid }}"
+      
+      # Timezone configuration
+      TZ: "{{ heimdall_timezone }}"
+
+{% if heimdall_extra_env | length > 0 %}
+      # Additional environment variables
+{% for key, value in heimdall_extra_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+
+    # Security settings
+    security_opt:
+      - no-new-privileges:true
+    
+    networks:
+      - heimdall
+
+networks:
+  heimdall:
+    driver: bridge
+
+volumes:
+  heimdall_config: 

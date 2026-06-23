@@ -1,0 +1,12 @@
+- name: Set up a colorful dynamic MOTD banner
+  hosts: new
+  become: true
+  gather_facts: yes
+
+  vars:
+    motd_message: |
+      🚨 Unauthorized access is prohibited.
+      📦 All activity is monitored and logged.
+
+  roles:
+    - motd_banner

@@ -1,0 +1,3 @@
+- name: Reload shell
+  debug:
+    msg: "User {{ docker_user }} must log out and back in to apply Docker group changes."

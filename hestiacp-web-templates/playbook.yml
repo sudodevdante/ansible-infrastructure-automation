@@ -1,0 +1,5 @@
+- name: Deploy HestiaCP Web Templates
+  hosts: hestiacp_servers
+  become: true
+  roles:
+    - web_templates

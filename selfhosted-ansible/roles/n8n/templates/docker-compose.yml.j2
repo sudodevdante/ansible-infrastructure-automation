@@ -1,0 +1,120 @@
+services:
+{% if n8n_use_postgres %}
+  db:
+    image: "{{ n8n_db_image }}"
+    container_name: "{{ n8n_db_container_name }}"
+    restart: unless-stopped
+    volumes:
+      - n8n_db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: "{{ n8n_db_name }}"
+      POSTGRES_USER: "{{ n8n_db_user }}"
+      POSTGRES_PASSWORD: "{{ n8n_db_password }}"
+    networks:
+      - n8n
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{ n8n_db_user }} -d {{ n8n_db_name }}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+{% endif %}
+
+  n8n:
+    image: "{{ n8n_image }}"
+    container_name: "{{ n8n_container_name }}"
+    restart: unless-stopped
+    ports:
+      - "{{ n8n_http_port }}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    environment:
+      # Basic configuration
+      N8N_HOST: "0.0.0.0"
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: "http"
+      
+      # Database configuration
+{% if n8n_use_postgres %}
+      DB_TYPE: "postgresdb"
+      DB_POSTGRESDB_HOST: "db"
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_DATABASE: "{{ n8n_db_name }}"
+      DB_POSTGRESDB_USER: "{{ n8n_db_user }}"
+      DB_POSTGRESDB_PASSWORD: "{{ n8n_db_password }}"
+{% else %}
+      DB_TYPE: "sqlite"
+      DB_SQLITE_DATABASE: "/home/node/.n8n/database.sqlite"
+{% endif %}
+      
+      # Authentication
+{% if n8n_basic_auth_active %}
+      N8N_BASIC_AUTH_ACTIVE: "true"
+      N8N_BASIC_AUTH_USER: "{{ n8n_basic_auth_user }}"
+      N8N_BASIC_AUTH_PASSWORD: "{{ n8n_basic_auth_password }}"
+{% else %}
+      N8N_BASIC_AUTH_ACTIVE: "false"
+{% endif %}
+      
+      # Timezone
+      GENERIC_TIMEZONE: "{{ n8n_timezone }}"
+      TZ: "{{ n8n_timezone }}"
+      
+      # Execution settings  
+      N8N_RUNNERS_ENABLED: "true"
+      EXECUTIONS_TIMEOUT: "{{ n8n_executions_timeout }}"
+      EXECUTIONS_TIMEOUT_MAX: "{{ n8n_executions_timeout_max }}"
+      
+      # Data retention
+      EXECUTIONS_DATA_SAVE_ON_ERROR: "{{ n8n_executions_data_save_on_error }}"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: "{{ n8n_executions_data_save_on_success }}"
+      EXECUTIONS_DATA_PRUNE: "{{ n8n_executions_data_prune | string | lower }}"
+      EXECUTIONS_DATA_MAX_AGE: "{{ n8n_executions_data_max_age }}"
+      
+      # Security
+      N8N_SECURE_COOKIE: "false"  # Set to true when using HTTPS
+      N8N_SECURITY_AUDIT_ON_POST_UPDATE: "{{ n8n_security_audit_on_post_update | string | lower }}"
+      
+      # Webhook and editor URLs
+      WEBHOOK_URL: "{{ n8n_webhook_url }}"
+      N8N_EDITOR_BASE_URL: "{{ n8n_editor_base_url }}"
+      
+      # Logging
+      N8N_LOG_LEVEL: "{{ n8n_log_level }}"
+      N8N_LOG_OUTPUT: "{{ n8n_log_output }}"
+      
+      # Email settings (optional)
+{% if n8n_smtp_host != "" %}
+      N8N_EMAIL_MODE: "smtp"
+      N8N_SMTP_HOST: "{{ n8n_smtp_host }}"
+      N8N_SMTP_PORT: "{{ n8n_smtp_port }}"
+      N8N_SMTP_USER: "{{ n8n_smtp_user }}"
+      N8N_SMTP_PASS: "{{ n8n_smtp_pass }}"
+      N8N_SMTP_SENDER: "{{ n8n_smtp_sender }}"
+{% endif %}
+      
+      # Additional settings
+      N8N_METRICS: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "true"
+      N8N_TEMPLATES_ENABLED: "true"
+      N8N_ONBOARDING_FLOW_DISABLED: "false"
+      N8N_HIRING_BANNER_ENABLED: "false"
+      
+    networks:
+      - n8n
+{% if n8n_use_postgres %}
+    depends_on:
+      db:
+        condition: service_healthy
+{% endif %}
+
+
+networks:
+  n8n:
+    driver: bridge
+
+volumes:
+  n8n_data:
+{% if n8n_use_postgres %}
+  n8n_db:
+{% endif %} 

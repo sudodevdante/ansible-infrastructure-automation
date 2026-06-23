@@ -1,0 +1,28 @@
+- name: Bootstrap VPS with all essentials
+  hosts: vps
+  become: true
+  roles:
+    - cli-tools
+    - zsh
+    - docker
+
+    # 🔐 Security
+    - ufw
+    - unattended-upgrades
+    - ssh-hardening
+    - clamav
+    - rkhunter
+    - fail2ban
+
+    # ⚙️ Server Management
+    - cockpit
+    - webmin
+    - coolify
+    - traefik
+    - npm
+    - portainer
+    - ansible
+
+    # 📈 Monitoring & Extras
+    - monitoring
+    - extra

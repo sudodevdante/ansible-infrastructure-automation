@@ -1,0 +1,6 @@
+---
+- name: restart ghost
+  community.docker.docker_compose_v2:
+    project_src: "{{ ghost_path }}"
+    state: present
+    recreate: always

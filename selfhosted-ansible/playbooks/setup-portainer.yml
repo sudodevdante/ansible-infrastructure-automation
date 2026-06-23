@@ -1,0 +1,48 @@
+---
+- name: Deploy Portainer Docker management platform
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - portainer
+
+  post_tasks:
+    - name: Show Portainer service information
+      debug:
+        msg: |
+          ================================================================
+          🐳 Portainer Docker Management Platform Successfully Deployed!
+          ================================================================
+          
+          🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ service_ports.portainer.web | default(9000) }}
+          
+          🚀 First Time Setup:
+          1. Open the URL above in your browser
+          2. Create your admin username and password
+          3. Select "Local" environment (Docker)
+          4. Start managing your containers!
+          
+          ✨ What you can do with Portainer:
+          • 📊 Monitor all containers, images, volumes, networks
+          • 🔄 Start, stop, restart containers with one click
+          • 📝 View real-time logs and resource usage
+          • 🚀 Deploy new services using Stacks (docker-compose)
+          • 🎯 Manage your entire Docker environment visually
+          • 📦 Browse Docker Hub and deploy templates
+          • 🔧 Execute commands inside containers
+          • 💾 Manage volumes and backups
+          
+          🛠️ Management Commands:
+          • View logs: docker-compose -f {{ portainer_path | default('/opt/portainer') }}/docker-compose.yml logs -f
+          • Restart: docker-compose -f {{ portainer_path | default('/opt/portainer') }}/docker-compose.yml restart
+          • Stop: docker-compose -f {{ portainer_path | default('/opt/portainer') }}/docker-compose.yml down
+          
+          🔐 Security Notes:
+          • The first user to access Portainer becomes the admin
+          • Use a strong password for your admin account
+          • Portainer has full access to your Docker daemon
+          • Consider setting up HTTPS for production use
+          
+          ================================================================ 

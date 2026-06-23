@@ -1,0 +1,45 @@
+---
+# Default variables for ntfy role
+ntfy_path: /opt/ntfy
+ntfy_image: binwiederhier/ntfy:latest
+ntfy_container_name: ntfy
+
+# Network ports
+ntfy_http_port: "{{ service_ports.ntfy.web | default(8087) }}"
+
+# Data persistence
+ntfy_data_dir: /var/lib/ntfy
+
+# Restart policy
+ntfy_restart_policy: unless-stopped
+
+# Timezone configuration
+ntfy_timezone: Europe/Amsterdam
+
+# Configuration settings
+ntfy_base_url: "https://ntfy.{{ domain_name }}"
+ntfy_listen_http: ":80"
+ntfy_behind_proxy: true
+ntfy_enable_signup: false
+ntfy_enable_login: false
+ntfy_enable_reservations: false
+
+# Cache settings
+ntfy_cache_file: "/var/lib/ntfy/cache.db"
+ntfy_cache_duration: "12h"
+ntfy_keepalive_interval: "45s"
+
+# Rate limiting
+ntfy_visitor_request_limit_burst: 60
+ntfy_visitor_request_limit_replenish: "5s"
+ntfy_visitor_email_limit_burst: 16
+ntfy_visitor_email_limit_replenish: "1h"
+
+# SMTP settings (for email notifications)
+ntfy_smtp_sender_addr: ""
+ntfy_smtp_sender_user: ""
+ntfy_smtp_sender_pass: ""
+ntfy_smtp_sender_from: ""
+
+# Additional environment variables
+ntfy_extra_env: {} 

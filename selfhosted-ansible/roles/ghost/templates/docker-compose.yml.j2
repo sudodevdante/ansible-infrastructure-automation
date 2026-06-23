@@ -1,0 +1,54 @@
+services:
+  ghost:
+    image: "{{ ghost_image }}"
+    container_name: "{{ ghost_container_name }}"
+    restart: "{{ ghost_restart_policy }}"
+    
+    # Expose internal port (no external port mapping needed)
+    expose:
+      - "{{ ghost_internal_port }}"
+    
+    # SSL via Traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.ghost.rule=Host(`ghost.{{ domain_name }}`)"
+      - "traefik.http.routers.ghost.entrypoints=websecure"
+      - "traefik.http.routers.ghost.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ghost.loadbalancer.server.port={{ ghost_internal_port }}"
+      
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.ghost-http.rule=Host(`ghost.{{ domain_name }}`)"
+      - "traefik.http.routers.ghost-http.entrypoints=web"
+      - "traefik.http.routers.ghost-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    
+    # Environment variables
+{% if ghost_env | length > 0 %}
+    environment:
+{% for key, value in ghost_env.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+{% endif %}
+    
+    # Data persistence
+    volumes:
+      - ghost_content:/var/lib/ghost/content
+    
+    # Networks
+    networks:
+      - traefik      # External network for SSL
+      - ghost # Internal network
+    
+    # Security
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  traefik:
+    external: true
+  ghost:
+    driver: bridge
+
+volumes:
+  ghost_content:

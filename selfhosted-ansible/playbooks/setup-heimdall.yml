@@ -1,0 +1,72 @@
+---
+- name: Deploy Heimdall application dashboard
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - heimdall
+
+  post_tasks:
+    - name: Show Heimdall service information
+      debug:
+        msg: |
+          ================================================================
+          🏠 Heimdall Application Dashboard Successfully Deployed!
+          ================================================================
+          
+          🌐 Web Interface: http://{{ ansible_default_ipv4.address }}:{{ service_ports.heimdall.web | default(8080) }}
+          
+          🎨 Setup Your Dashboard:
+          1. Open the URL above in your browser
+          2. Click the settings button (⚙️) in the top-right corner
+          3. Click "Add Application" to start building your dashboard
+          
+          📱 Applications Ready to Add:
+          
+          🔧 Management & Monitoring:
+          • Portainer - http://{{ ansible_default_ipv4.address }}:9000
+          • Uptime Kuma - http://{{ ansible_default_ipv4.address }}:3001
+          • Netdata - http://{{ ansible_default_ipv4.address }}:19999
+          
+          🚀 Automation & Productivity:
+          • n8n Workflow - http://{{ ansible_default_ipv4.address }}:5678
+          • NextCloud - http://{{ ansible_default_ipv4.address }}:8083
+          • WordPress - http://{{ ansible_default_ipv4.address }}:8082
+          
+          🛡️ Security & Infrastructure:
+          • Pi-hole - http://{{ ansible_default_ipv4.address }}:8084
+          • WireGuard - http://{{ ansible_default_ipv4.address }}:8085
+          • Traefik - http://{{ ansible_default_ipv4.address }}:8180
+          • Nginx Proxy Manager - http://{{ ansible_default_ipv4.address }}:8181
+          
+          ✨ Heimdall Features:
+          • 🎨 Beautiful icons and custom backgrounds
+          • 🔍 Built-in search functionality
+          • 📊 Live application status indicators
+          • 🌤️ Weather widget integration
+          • 📰 RSS feed support
+          • 📱 Mobile-responsive design
+          • 🎭 Multiple themes available
+          • 🔗 Quick bookmark functionality
+          
+          💡 Pro Tips:
+          • Use tags to organize your applications
+          • Enable enhanced features for supported apps
+          • Set custom icons for better visual appeal
+          • Configure this as your browser homepage
+          • Use the search feature for quick access
+          
+          🛠️ Management Commands:
+          • View logs: docker-compose -f {{ heimdall_path | default('/opt/heimdall') }}/docker-compose.yml logs -f
+          • Restart: docker-compose -f {{ heimdall_path | default('/opt/heimdall') }}/docker-compose.yml restart
+          • Stop: docker-compose -f {{ heimdall_path | default('/opt/heimdall') }}/docker-compose.yml down
+          
+          🔐 Security Notes:
+          • Heimdall has no built-in authentication by default
+          • Consider putting it behind a reverse proxy with auth
+          • Only expose to trusted networks
+          • Configure firewall rules appropriately
+          
+          ================================================================ 

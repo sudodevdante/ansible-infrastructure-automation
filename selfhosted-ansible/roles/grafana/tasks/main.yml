@@ -1,0 +1,52 @@
+---
+- name: Create grafana directory
+  file:
+    path: "{{ grafana_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Traefik external network
+  community.docker.docker_network:
+    name: traefik
+    driver: bridge
+
+- name: Deploy grafana docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ grafana_path }}/docker-compose.yml"
+  notify: restart grafana
+
+- name: Start grafana service
+  community.docker.docker_compose_v2:
+    project_src: "{{ grafana_path }}"
+    state: present
+
+- name: Wait for grafana to be ready via SSL
+  uri:
+    url: "https://grafana.{{ domain_name }}"
+    method: GET
+    status_code: 200
+    validate_certs: false
+  register: grafana_status
+  until: grafana_status.status == 200
+  retries: 15
+  delay: 10
+  ignore_errors: true
+
+- name: Display grafana access information
+  debug:
+    msg: |
+      🎉 grafana is now available at: https://grafana.{{ domain_name }}
+      
+      🔒 SSL: Automatic Let's Encrypt certificate
+      🌐 HTTP redirects to HTTPS automatically
+      
+      ⚙️ Management:
+      • Logs: docker-compose -f {{ grafana_path }}/docker-compose.yml logs -f
+      • Restart: docker-compose -f {{ grafana_path }}/docker-compose.yml restart
+      • Stop: docker-compose -f {{ grafana_path }}/docker-compose.yml down
+      
+      📋 Don't forget to add DNS A record:
+      Name: grafana
+      Type: A
+      Value: YOUR_SERVER_IP

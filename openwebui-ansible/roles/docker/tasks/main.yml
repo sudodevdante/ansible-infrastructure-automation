@@ -1,0 +1,10 @@
+- name: Install Docker
+  shell: curl -fsSL https://get.docker.com | bash
+  args:
+    creates: /usr/bin/docker
+
+- name: Ensure Docker is running
+  systemd:
+    name: docker
+    state: started
+    enabled: true

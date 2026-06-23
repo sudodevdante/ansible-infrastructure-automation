@@ -1,0 +1,39 @@
+---
+- name: Deploy grafana with SSL
+  hosts: new
+  become: yes
+  gather_facts: yes
+  
+  roles:
+    - docker
+    - grafana
+
+  post_tasks:
+    - name: Show grafana SSL information
+      debug:
+        msg: |
+          ================================================================
+          🎉 grafana Successfully Deployed with SSL!
+          ================================================================
+          
+          🌐 HTTPS Access: https://grafana.{{ domain_name }}
+          🔒 SSL Certificate: Automatic Let's Encrypt
+          🔄 HTTP → HTTPS: Automatic redirect
+          
+          📋 DNS Configuration Required:
+          Add this A record to your DNS:
+          
+          Name: grafana
+          Type: A  
+          Value: {{ ansible_default_ipv4.address }}
+          TTL: 300
+          
+          ⏱️ Wait 5-15 minutes for DNS propagation
+          ✅ Then access: https://grafana.sudosallie.com
+          
+          🛠️ Management Commands:
+          • Deploy: ansible-playbook playbooks/setup-grafana.yml -l new
+          • Logs: docker-compose -f /opt/grafana/docker-compose.yml logs -f
+          • Restart: docker-compose -f /opt/grafana/docker-compose.yml restart
+          
+          ================================================================

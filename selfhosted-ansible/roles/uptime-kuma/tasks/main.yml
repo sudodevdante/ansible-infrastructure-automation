@@ -1,0 +1,63 @@
+---
+- name: Create Uptime Kuma directory
+  file:
+    path: "{{ uptime_kuma_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Create Uptime Kuma subdirectories
+  file:
+    path: "{{ uptime_kuma_path }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - data
+
+- name: Deploy Uptime Kuma docker-compose file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ uptime_kuma_path }}/docker-compose.yml"
+  notify: restart uptime-kuma
+
+- name: Start Uptime Kuma service
+  community.docker.docker_compose_v2:
+    project_src: "{{ uptime_kuma_path }}"
+    state: present
+
+- name: Wait for Uptime Kuma to be ready
+  uri:
+    url: "http://{{ ansible_default_ipv4.address }}:{{ uptime_kuma_http_port }}"
+    method: GET
+    status_code: 200
+  register: uptime_kuma_status
+  until: uptime_kuma_status.status == 200
+  retries: 30
+  delay: 10
+  ignore_errors: true
+
+- name: Display Uptime Kuma access information
+  debug:
+    msg: |
+      Uptime Kuma is now available at: http://{{ ansible_default_ipv4.address }}:{{ uptime_kuma_http_port }}
+      
+      🎯 Uptime Kuma Setup Instructions:
+      1. Navigate to the URL above
+      2. Create your admin account (first time setup)
+      3. Start adding monitors for your services!
+      
+      ✨ Services you can monitor:
+      - n8n: http://{{ ansible_default_ipv4.address }}:5678
+      - Portainer: http://{{ ansible_default_ipv4.address }}:9000
+      - Pi-hole: http://{{ ansible_default_ipv4.address }}:8084
+      - NextCloud: http://{{ ansible_default_ipv4.address }}:8083
+      - WordPress: http://{{ ansible_default_ipv4.address }}:8082
+      - All your other self-hosted services!
+      
+      📊 Monitor types available:
+      - HTTP/HTTPS websites and APIs
+      - TCP port monitoring
+      - Ping monitoring
+      - DNS monitoring
+      - Docker container health
+      
+      Note: Create your admin account on first visit! 

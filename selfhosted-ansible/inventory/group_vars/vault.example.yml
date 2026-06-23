@@ -1,0 +1,13 @@
+---
+# Copy to vault.yml, replace all values, and encrypt with ansible-vault.
+vault_n8n_db_password: "replace-me"
+vault_n8n_basic_auth_password: "replace-me"
+vault_nextcloud_db_password: "replace-me"
+vault_nextcloud_db_root_password: "replace-me"
+vault_nextcloud_admin_password: "replace-me"
+vault_pihole_admin_password: "replace-me"
+vault_portainer_admin_password: "replace-me"
+vault_wireguard_admin_password: "replace-me"
+vault_wordpress_db_root_password: "replace-me"
+vault_wordpress_db_password: "replace-me"
+

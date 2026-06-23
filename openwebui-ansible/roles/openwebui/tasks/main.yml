@@ -1,0 +1,26 @@
+- name: Check if OpenWebUI container exists
+  shell: docker ps -a --format '{{ "{{.Names}}" }}' | grep -w open-webui
+  register: webui_container
+  ignore_errors: true
+
+- name: Remove existing OpenWebUI container if it exists
+  shell: docker rm -f open-webui
+  when: webui_container.rc == 0
+
+- name: Run OpenWebUI container behind Traefik
+  shell: |
+    docker run -d \
+      --name open-webui \
+      --restart always \
+      -v open-webui:/app/backend/data \
+      -v ollama:/root/.ollama \
+      -e OLLAMA_BASE_URL=http://ollama:11434 \
+      --label "traefik.enable=true" \
+      --label "traefik.http.routers.openwebui.rule=Host(\`{{ openwebui_domain }}\`)" \
+      --label "traefik.http.routers.openwebui.entrypoints=websecure" \
+      --label "traefik.http.routers.openwebui.tls.certresolver=letsencrypt" \
+      --label "traefik.http.services.openwebui.loadbalancer.server.port=8080" \
+      --network traefik_default \
+      ghcr.io/open-webui/open-webui:ollama
+  args:
+    executable: /bin/bash

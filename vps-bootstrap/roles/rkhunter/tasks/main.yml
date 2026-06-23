@@ -1,0 +1,11 @@
+---
+- name: Install rkhunter
+  apt:
+    name: rkhunter
+    state: present
+    update_cache: true
+
+- name: Run rkhunter --propupd to initialize database
+  command: rkhunter --propupd
+  args:
+    creates: /var/lib/rkhunter/db/rkhunter.dat

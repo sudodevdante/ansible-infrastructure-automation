@@ -1,0 +1,11 @@
+- name: Install Certbot and nginx plugin
+  apt:
+    name:
+      - certbot
+      - python3-certbot-nginx
+    state: present
+
+- name: Obtain certificate for WHMCS domain via NGINX
+  command: >
+    certbot --nginx -d {{ whmcs_domain }}
+    --non-interactive --agree-tos -m {{ ssl_contact_email }}

@@ -1,0 +1,6 @@
+- name: Setup Nginx Proxy Manager
+  hosts: servers
+  become: true
+  roles:
+    - docker
+    - nginx_proxy_manager

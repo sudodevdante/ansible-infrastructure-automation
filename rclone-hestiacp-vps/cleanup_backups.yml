@@ -1,0 +1,5 @@
+- name: Cleanup old WordPress backups on Google Drive
+  hosts: all
+  become: true
+  roles:
+    - cleanup_old_backups
